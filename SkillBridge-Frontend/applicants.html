@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Applicants</title>
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="applicants" data-auth="Company">
+  <noscript><p style="padding:20px;text-align:center">SkillBridge needs JavaScript enabled.</p></noscript>
+
+  <!-- sidebar -->
+  <div class="sidebar">
+    <div class="logo">
+      <img src="images/logo.svg" alt="SkillBridge logo" class="logo-img">
+      SkillBridge
+    </div>
+
+    <a href="company-dashboard.html">Dashboard</a>
+    <a href="my-jobs.html">My Jobs</a>
+    <a href="applicants.html" class="active">Applicants</a>
+    <a href="company-profile.html">Profile</a>
+    <a href="login.html">Logout</a>
+  </div>
+
+  <!-- main content -->
+  <div class="main">
+
+    <div class="main-header">
+      <div>
+        <h1 id="pageTitle">Applicants</h1>
+        <p class="gray" id="pageSub">Review candidates by match score</p>
+      </div>
+      <a href="company-profile.html">
+          <img src="images/avatar.svg" alt="Company avatar" class="avatar">
+        </a>
+    </div>
+
+    <div class="filters">
+      <input type="search" id="searchInput" placeholder="Search by name..." aria-label="Search applicants">
+      <select id="statusFilter" aria-label="Filter by status">
+        <option value="">All Statuses</option>
+      </select>
+      <a href="applicants.html" class="btn-outline btn-sm" id="clearJobFilter" hidden>Show all jobs</a>
+    </div>
+    <div class="table-card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Skills</th>
+            <th scope="col">Match Score</th>
+            <th scope="col">CV</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody id="applicantsBody"></tbody>
+      </table>
+    </div>
+    <div class="pagination" id="pagination" hidden></div>
+    <p class="gray pagination-info" id="pageInfo" hidden></p>
+  </div>
+
+  <script type="module" src="js/pages/applicants.js"></script>
+</body>
+</html>

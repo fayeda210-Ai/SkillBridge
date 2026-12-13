@@ -1,0 +1,18 @@
+# Do not list directory contents.
+Options -Indexes
+
+# Do not serve project notes, SQL dumps or dotfiles over HTTP.
+<FilesMatch "(\.(md|sql|log|env|ini)|^\.git.*)$">
+    Require all denied
+</FilesMatch>
+
+
+# Allow CV uploads up to 5 MB (PHP default is often only 2 MB).
+<IfModule mod_php.c>
+    php_value upload_max_filesize 6M
+    php_value post_max_size 8M
+</IfModule>
+<IfModule mod_php8.c>
+    php_value upload_max_filesize 6M
+    php_value post_max_size 8M
+</IfModule>

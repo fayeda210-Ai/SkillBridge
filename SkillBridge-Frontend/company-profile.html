@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Company Profile</title>
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="company-profile" data-auth="Company">
+  <noscript><p style="padding:20px;text-align:center">SkillBridge needs JavaScript enabled.</p></noscript>
+
+  <!-- sidebar -->
+  <div class="sidebar">
+    <div class="logo">
+      <img src="images/logo.svg" alt="SkillBridge logo" class="logo-img">
+      SkillBridge
+    </div>
+
+    <a href="company-dashboard.html">Dashboard</a>
+    <a href="my-jobs.html">My Jobs</a>
+    <a href="applicants.html">Applicants</a>
+    <a href="company-profile.html" class="active">Profile</a>
+    <a href="login.html">Logout</a>
+  </div>
+
+  <!-- main content -->
+  <div class="main">
+
+    <div class="main-header">
+      <div>
+        <h1 id="pageTitle">Edit Company Profile</h1>
+        <p class="gray" id="pageSub">Tell students about your company</p>
+      </div>
+      <a href="company-profile.html">
+          <img src="images/avatar.svg" alt="Company avatar" class="avatar">
+        </a>
+    </div>
+
+    <div id="profileState"></div>
+    <div class="form-card" id="profileCard" hidden>
+      <div class="company-header">
+        <div class="company-letter" id="companyLetter"></div>
+        <div>
+          <h2 id="companyTitle"></h2>
+          <p class="approval-line" id="approvalLine"></p>
+        </div>
+      </div>
+      <form id="companyForm" novalidate>
+        <div class="error-box" id="formError" hidden></div>
+        <label for="companyName">Company Name</label>
+        <input type="text" id="companyName" name="company_name" autocomplete="organization" maxlength="180" required>
+        <p class="field-error" data-error-for="company_name" hidden></p>
+
+        <label for="companyDesc">Description</label>
+        <textarea id="companyDesc" name="description" placeholder="Tell students what your company does..."></textarea>
+        <p class="field-error" data-error-for="description" hidden></p>
+
+        <label for="companyWebsite">Website</label>
+        <input type="url" id="companyWebsite" name="website" placeholder="https://example.com">
+        <p class="field-error" data-error-for="website" hidden></p>
+
+        <button type="submit" class="btn form-btn" id="saveCompanyBtn">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="js/pages/company-profile.js"></script>
+</body>
+</html>

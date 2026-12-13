@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SkillBridge Stage 9.4 — Security & Authorization</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;max-width:1100px;margin:30px auto;padding:0 16px;color:#18212f}button{padding:10px 16px;cursor:pointer}.hint{background:#f2f6fb;padding:12px;border-radius:8px}.credentials{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:14px 0}.credentials label{display:block;font-weight:600}.credentials input{box-sizing:border-box;width:100%;padding:8px;margin-top:4px}#summary{margin:16px 0;font-weight:700}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{padding:9px;border:1px solid #ddd;text-align:left;vertical-align:top}pre{white-space:pre-wrap;word-break:break-word;margin:4px 0}.ok{color:#087a35}.bad{color:#b42318}</style></head>
+<body><h1>Stage 9.4 — Security & Authorization</h1>
+<p class="hint"><b>Development database only.</b> This suite creates one temporary Student account, disables and re-enables it through Admin, and checks authentication, role boundaries, CSRF, HTTP methods, CV privacy, Admin endpoints, logout and security headers. It does not delete the temporary account. It uses the seeded Demo Student CV and seeded Demo Company application for CV authorization checks. Do not run against production.</p>
+<div class="credentials">
+<label>Stage 9.1 Student email<input id="studentEmail" value="stage9.student.1796167285202.y7iu3@example.test" autocomplete="username"></label>
+<label>Stage 9.1 Student password<input id="studentPassword" type="password" value="Stage9Student@123" autocomplete="current-password"></label>
+<label>Stage 9.1 Company email<input id="companyEmail" value="stage9.company.1796167285589.bd7k3@example.test" autocomplete="username"></label>
+<label>Stage 9.1 Company password<input id="companyPassword" type="password" value="Stage9Company@123" autocomplete="current-password"></label>
+<label>Other Company email<input id="otherEmail" value="demo.company@skillbridge.local" autocomplete="username"></label>
+<label>Other Company password<input id="otherPassword" type="password" value="Company@123" autocomplete="current-password"></label>
+<label>Admin email<input id="adminEmail" value="demo.admin@skillbridge.local" autocomplete="username"></label>
+<label>Admin password<input id="adminPassword" type="password" value="Admin@123" autocomplete="current-password"></label>
+<label>Demo Student email (CV privacy)<input id="demoStudentEmail" value="demo.student@skillbridge.local" autocomplete="username"></label>
+<label>Demo Student password<input id="demoStudentPassword" type="password" value="Student@123" autocomplete="current-password"></label>
+</div>
+<button id="run">Run Stage 9.4 Tests</button> <button id="copy" disabled>Copy JSON</button><div id="summary">Ready.</div><div id="results"></div>
+<script>
+const API='../api/';let report=null;const $=id=>document.getElementById(id);
+async function req(path,options={}){return fetch(API+path,{credentials:'same-origin',cache:'no-store',...options});}
+async function jsonBody(r){try{return await r.clone().json()}catch{return null}}
+function add(name,ok,r,expected,details){report.tests.push({name,ok,status:r?.status??null,expected_status:expected,details});}
+async function csrf(){const r=await req('auth/csrf.php');const b=await jsonBody(r);if(!r.ok||!b?.success)throw Error('Could not obtain CSRF token: '+JSON.stringify(b));return b.data.csrf_token;}
+async function login(email,password,role){const token=await csrf();const r=await req('auth/login.php',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':token},body:JSON.stringify({email,password})});const b=await jsonBody(r);if(!r.ok||!b?.success)throw Error('Login failed for '+role+': '+JSON.stringify(b));if(b.data?.user?.role!==role)throw Error('Expected '+role+' account; received '+b.data?.user?.role);return {user:b.data.user,csrf:b.data.csrf_token};}
+async function jsonReq(path,method,payload,token){const headers={'Content-Type':'application/json'};if(token!==undefined)headers['X-CSRF-Token']=token;return req(path,{method,headers,body:JSON.stringify(payload)});}
+async function download(path){const r=await req(path);const type=(r.headers.get('content-type')||'').toLowerCase();if(type.includes('application/json'))return {r,blob:null};return {r,blob:await r.blob()};}
+async function main(){
+ report={stage:'9.4',suite:'Security & Authorization',passed:0,failed:0,created_test_accounts:[],tests:[]};
+ const student={email:$('studentEmail').value.trim(),password:$('studentPassword').value};
+ const company={email:$('companyEmail').value.trim(),password:$('companyPassword').value};
+ const other={email:$('otherEmail').value.trim(),password:$('otherPassword').value};
+ const admin={email:$('adminEmail').value.trim(),password:$('adminPassword').value};
+ const demoStudent={email:$('demoStudentEmail').value.trim(),password:$('demoStudentPassword').value};
+  // Start from a clean anonymous state: drop any session left by a previous run or another tab.
+ try{const pre=await req('auth/me.php');const pb=await jsonBody(pre);if(pre.status===200&&pb?.data?.csrf_token){await jsonReq('auth/logout.php','POST',{},pb.data.csrf_token);}}catch(e){}
+ // Anonymous requests: public CSRF bootstrap is available, protected resources are not.
+ let r=await req('auth/me.php');let b=await jsonBody(r);add('Unauthenticated user cannot access auth/me',r.status===401,r,401,b);
+ r=await req('student/profile.php');b=await jsonBody(r);add('Unauthenticated user cannot access student profile',r.status===401,r,401,b);
+ r=await req('admin/dashboard.php');b=await jsonBody(r);add('Unauthenticated user cannot access Admin dashboard',r.status===401,r,401,b);
+ r=await req('health.php',{method:'POST'});b=await jsonBody(r);add('Unsupported HTTP method is rejected with 405',r.status===405&&r.headers.get('allow')==='GET',r,405,{body:b,allow:r.headers.get('allow')});
+ r=await jsonReq('auth/login.php','POST',{email:'nobody@example.test',password:'WrongPassword@123'});b=await jsonBody(r);add('Login request without CSRF token is rejected',r.status===403&&b?.message==='CSRF token validation failed',r,403,b);
+ // Student role boundary, CSRF enforcement, method enforcement and own-CV boundary.
+ let session=await login(student.email,student.password,'Student');let token=session.csrf;const stageStudentId=Number(session.user.id);
+ r=await req('admin/dashboard.php');b=await jsonBody(r);add('Student cannot access Admin dashboard',r.status===403,r,403,b);
+ r=await req('company/profile.php');b=await jsonBody(r);add('Student cannot access Company profile',r.status===403,r,403,b);
+ r=await jsonReq('student/profile.php','PUT',{full_name:'CSRF must block this update'});b=await jsonBody(r);add('Student profile mutation without CSRF token is rejected',r.status===403&&b?.message==='CSRF token validation failed',r,403,b);
+ r=await jsonReq('student/profile.php','PUT',{full_name:'Invalid token must block this update'},'invalid-csrf-token');b=await jsonBody(r);add('Student profile mutation with invalid CSRF token is rejected',r.status===403&&b?.message==='CSRF token validation failed',r,403,b);
+ r=await req('student/profile.php',{method:'PATCH'});b=await jsonBody(r);add('Unsupported Student profile method is rejected',r.status===405,r,405,b);
+ let ownCv=await download('cv/download.php?student_id='+stageStudentId);b=await jsonBody(ownCv.r);add('Student may download own CV (404 if none uploaded, 200 with a file if Stage 9.2 already attached one)',(ownCv.r.status===404&&b?.message==='CV not found.')||(ownCv.r.status===200&&!!ownCv.blob&&ownCv.blob.size>0),ownCv.r,'200 or 404',{body:b,bytes:ownCv.blob?.size||0});
+ let otherCv=await download('cv/download.php?student_id=1');b=await jsonBody(otherCv.r);add('Student cannot download another student CV',otherCv.r.status===403,otherCv.r,403,b);
+ // Logout destroys the active session.
+ r=await jsonReq('auth/logout.php','POST',{},token);b=await jsonBody(r);add('Logout succeeds with valid CSRF token',r.status===200&&b?.success===true,r,200,b);
+ r=await req('auth/me.php');b=await jsonBody(r);add('Session is invalid after logout',r.status===401,r,401,b);
+ // Demo Student CV: verify self-download and company access is limited to companies with an application.
+ session=await login(demoStudent.email,demoStudent.password,'Student');token=session.csrf;const demoStudentId=Number(session.user.id);
+ let cv=await download('cv/download.php?student_id='+demoStudentId);add('Student can download own stored CV',cv.r.status===200&&!!cv.blob&&cv.blob.size>0&&cv.r.headers.get('x-content-type-options')==='nosniff',cv.r,200,{byte_count:cv.blob?.size||0,content_type:cv.r.headers.get('content-type'),nosniff:cv.r.headers.get('x-content-type-options')});
+ // Company that owns the seeded job/application should be authorized.
+ session=await login(other.email,other.password,'Company');token=session.csrf;
+ cv=await download('cv/download.php?student_id='+demoStudentId);add('Company with an application may download applicant CV',cv.r.status===200&&!!cv.blob&&cv.blob.size>0,cv.r,200,{byte_count:cv.blob?.size||0,content_type:cv.r.headers.get('content-type')});
+ r=await req('admin/dashboard.php');b=await jsonBody(r);add('Company cannot access Admin dashboard',r.status===403,r,403,b);
+ r=await req('student/profile.php');b=await jsonBody(r);add('Company cannot access Student profile API',r.status===403,r,403,b);
+ r=await jsonReq('jobs/create.php','POST',{title:'CSRF test',description:'Must not be created'});b=await jsonBody(r);add('Company job creation without CSRF token is rejected',r.status===403&&b?.message==='CSRF token validation failed',r,403,b);
+ r=await req('company/profile.php',{method:'POST'});b=await jsonBody(r);add('Unsupported Company profile method is rejected',r.status===405,r,405,b);
+ // Different company (Stage 9.1 company) has no application to the seeded Demo Student.
+ session=await login(company.email,company.password,'Company');token=session.csrf;
+ cv=await download('cv/download.php?student_id='+demoStudentId);b=await jsonBody(cv.r);add('Company without an application cannot download student CV',cv.r.status===403,cv.r,403,b);
+ // Admin-only endpoints and privileged CV access.
+ session=await login(admin.email,admin.password,'Admin');token=session.csrf;
+ r=await req('admin/dashboard.php');b=await jsonBody(r);add('Admin can access dashboard',r.status===200&&b?.success===true,r,200,b);
+ r=await req('admin/users/index.php');b=await jsonBody(r);add('Admin can list users',r.status===200&&Array.isArray(b?.data?.users),r,200,{user_count:b?.data?.users?.length??null});
+ r=await req('admin/export.php?type=users');b=await jsonBody(r);add('Admin can access XML export',r.status===200&&((r.headers.get('content-type')||'').includes('xml')),r,200,{content_type:r.headers.get('content-type'),body_preview:(await r.clone().text()).slice(0,120)});
+ cv=await download('cv/download.php?student_id='+demoStudentId);add('Admin can access student CV',cv.r.status===200&&!!cv.blob&&cv.blob.size>0,cv.r,200,{byte_count:cv.blob?.size||0,content_type:cv.r.headers.get('content-type')});
+ r=await jsonReq('admin/users/status.php','PATCH',{user_id:session.user.id,status:'Disabled'},token);b=await jsonBody(r);add('Admin cannot disable own account',r.status===422&&b?.success===false,r,422,b);
+ // Register a disposable test account, then have Admin disable and re-enable it.
+ const tempEmail='stage9.4.security.'+Date.now()+'.'+Math.random().toString(36).slice(2,7)+'@example.test';const tempPassword='Stage94Temp@123';
+ let anonToken=await csrf();r=await jsonReq('auth/register.php','POST',{email:tempEmail,password:tempPassword,role:'Student',full_name:'Stage 9.4 Temporary User',university:'Security Test University',major:'Security Testing'},anonToken);b=await jsonBody(r);const tempId=Number(b?.data?.user?.id||0);report.created_test_accounts.push({email:tempEmail,role:'Student',final_status:'Active'});add('Temporary Student test account can be registered',r.status===201&&!!tempId,r,201,{user_id:tempId,role:b?.data?.user?.role});
+ // Re-authenticate Admin because registration establishes a Student session.
+ session=await login(admin.email,admin.password,'Admin');token=session.csrf;
+ r=await jsonReq('admin/users/status.php','PATCH',{user_id:tempId,status:'Disabled'},token);b=await jsonBody(r);add('Admin can disable a test account',r.status===200&&b?.data?.status==='Disabled',r,200,b);
+ anonToken=await csrf();r=await jsonReq('auth/login.php','POST',{email:tempEmail,password:tempPassword},anonToken);b=await jsonBody(r);add('Disabled account cannot log in (generic failure, no account enumeration)',r.status===401&&b?.message==='Invalid email or password',r,401,b);
+ session=await login(admin.email,admin.password,'Admin');token=session.csrf;
+ r=await jsonReq('admin/users/status.php','PATCH',{user_id:tempId,status:'Active'},token);b=await jsonBody(r);add('Admin can re-enable a test account',r.status===200&&b?.data?.status==='Active',r,200,b);
+ // Verify bad credentials are not distinguishable by response message/status.
+ anonToken=await csrf();r=await jsonReq('auth/login.php','POST',{email:tempEmail,password:'DefinitelyWrong@123'},anonToken);b=await jsonBody(r);add('Wrong password receives generic authentication failure',r.status===401&&b?.message==='Invalid email or password',r,401,b);
+ // Ensure default response security headers are present.
+ r=await req('auth/me.php');b=await jsonBody(r);const headers={nosniff:r.headers.get('x-content-type-options'),referrer:r.headers.get('referrer-policy'),cache:r.headers.get('cache-control')};add('API responses include baseline security/cache headers',r.status===200&&headers.nosniff==='nosniff'&&headers.referrer==='same-origin'&&(headers.cache||'').includes('no-store'),r,200,headers);
+ // Leave the browser anonymous so the suite can be re-run immediately.
+ try{const post=await req('auth/me.php');const qb=await jsonBody(post);if(post.status===200&&qb?.data?.csrf_token){await jsonReq('auth/logout.php','POST',{},qb.data.csrf_token);}}catch(e){}
+}
+$('run').onclick=async()=>{$('run').disabled=true;$('copy').disabled=true;$('summary').textContent='Running…';$('results').innerHTML='';try{await main();}catch(e){report=report||{stage:'9.4',suite:'Security & Authorization',tests:[],created_test_accounts:[]};report.tests.push({name:'Suite setup / execution',ok:false,status:null,expected_status:null,details:String(e)});}report.passed=report.tests.filter(t=>t.ok).length;report.failed=report.tests.length-report.passed;$('summary').textContent=`Completed: ${report.passed} passed, ${report.failed} failed`;$('summary').className=report.failed?'bad':'ok';const table=document.createElement('table');table.innerHTML='<thead><tr><th>Test</th><th>Result</th><th>HTTP</th><th>Details</th></tr></thead><tbody></tbody>';for(const t of report.tests){const tr=document.createElement('tr');[t.name,t.ok?'PASS':'FAIL',t.status??'—',JSON.stringify(t.details)].forEach((v,i)=>{const td=document.createElement('td');if(i===3){const pre=document.createElement('pre');pre.textContent=v;td.append(pre)}else td.textContent=v;if(i===1)td.className=t.ok?'ok':'bad';tr.append(td)});table.querySelector('tbody').append(tr)}$('results').replaceChildren(table);$('copy').disabled=false;$('run').disabled=false;};
+$('copy').onclick=async()=>{if(report){await navigator.clipboard.writeText(JSON.stringify(report,null,2));$('copy').textContent='Copied';}};
+</script></body></html>

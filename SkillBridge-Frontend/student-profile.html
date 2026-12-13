@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile</title>
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="student-profile" data-auth="Student">
+  <noscript><p style="padding:20px;text-align:center">SkillBridge needs JavaScript enabled.</p></noscript>
+
+  <!-- sidebar -->
+  <div class="sidebar">
+    <div class="logo">
+      <img src="images/logo.svg" alt="SkillBridge logo" class="logo-img">
+      SkillBridge
+    </div>
+
+    <a href="student-dashboard.html">Dashboard</a>
+    <a href="student-profile.html" class="active">My Profile</a>
+    <a href="applications.html">Applications</a>
+    <a href="saved-jobs.html">Saved Jobs</a>
+    <a href="jobs.html">Browse Jobs</a>
+    <a href="login.html">Logout</a>
+  </div>
+
+  <!-- main content -->
+  <div class="main">
+
+    <div class="main-header">
+      <div>
+        <h1 id="pageTitle">My Profile</h1>
+        <p class="gray" id="pageSub">Keep your profile complete</p>
+      </div>
+      <a href="student-profile.html">
+          <img src="images/avatar.svg" alt="Student avatar" class="avatar">
+        </a>
+    </div>
+
+    <div id="profileState"></div>
+    <div class="profile-grid" id="profileGrid" hidden>
+      <div class="profile-left">
+        <div class="panel profile-card">
+          <img src="images/avatar.svg" alt="Student photo" class="profile-avatar">
+          <h2 id="studentName"></h2>
+          <p class="gray" id="studentUniversity"></p>
+          <p class="gray" id="studentMajor"></p>
+          <button type="button" class="btn-outline" id="editProfileBtn">Edit Profile</button>
+        </div>
+
+        <div class="panel">
+          <h3>CV</h3>
+          <p class="gray cv-meta" id="cvInfo">No CV uploaded yet.</p>
+          <input type="file" id="cvFile" accept=".pdf,.doc,.docx" aria-label="Upload CV">
+          <p class="gray small-note">PDF, DOC or DOCX, max 5MB</p>
+          <p class="field-error" id="cvError" hidden></p>
+          <div class="cv-actions">
+            <button type="button" class="btn-outline btn-sm" id="cvDownloadBtn" hidden>Download CV</button>
+            <button type="button" class="btn-outline btn-sm" id="cvDeleteBtn" hidden>Delete CV</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-right">
+        <div class="panel">
+          <div class="completion-top">
+            <h3>Profile Completion</h3>
+            <span class="completion-number" id="completionText">0%</span>
+          </div>
+          <div class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="completionTrack">
+            <div class="progress-fill" id="completionBar" style="width: 0%;"></div>
+          </div>
+          <p class="gray small-note" id="completionHint"></p>
+        </div>
+
+        <div class="panel">
+          <h3>About Me</h3>
+          <p class="gray" id="aboutText"></p>
+        </div>
+
+        <div class="panel">
+          <h3>Skills</h3>
+          <div class="skills" id="skillsList"></div>
+          <button type="button" class="btn-outline edit-btn" id="editSkillsBtn">Edit Skills</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="save-row" id="saveRow" hidden>
+      <span class="unsaved-note" id="unsavedNote" hidden>You have unsaved changes</span>
+      <button type="button" class="btn save-btn" id="saveProfileBtn" disabled>Save Profile</button>
+    </div>
+  </div>
+
+  <script type="module" src="js/pages/student-profile.js"></script>
+</body>
+</html>

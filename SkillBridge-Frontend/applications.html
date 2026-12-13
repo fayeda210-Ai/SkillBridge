@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Applications</title>
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="applications" data-auth="Student">
+  <noscript><p style="padding:20px;text-align:center">SkillBridge needs JavaScript enabled.</p></noscript>
+
+  <!-- sidebar -->
+  <div class="sidebar">
+    <div class="logo">
+      <img src="images/logo.svg" alt="SkillBridge logo" class="logo-img">
+      SkillBridge
+    </div>
+
+    <a href="student-dashboard.html">Dashboard</a>
+    <a href="student-profile.html">My Profile</a>
+    <a href="applications.html" class="active">Applications</a>
+    <a href="saved-jobs.html">Saved Jobs</a>
+    <a href="jobs.html">Browse Jobs</a>
+    <a href="login.html">Logout</a>
+  </div>
+
+  <!-- main content -->
+  <div class="main">
+
+    <div class="main-header">
+      <div>
+        <h1 id="pageTitle">My Applications</h1>
+        <p class="gray" id="pageSub">Track your job applications</p>
+      </div>
+      <a href="student-profile.html">
+          <img src="images/avatar.svg" alt="Student avatar" class="avatar">
+        </a>
+    </div>
+    <div class="table-card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Job Title</th>
+            <th scope="col">Company</th>
+            <th scope="col">Date</th>
+            <th scope="col">Status</th>
+            <th scope="col">Match Score</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="applicationsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script type="module" src="js/pages/applications.js"></script>
+</body>
+</html>

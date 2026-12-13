@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard</title>
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="admin-dashboard" data-auth="Admin">
+  <noscript><p style="padding:20px;text-align:center">SkillBridge needs JavaScript enabled.</p></noscript>
+
+  <!-- sidebar -->
+  <div class="sidebar">
+    <div class="logo">
+      <img src="images/logo.svg" alt="SkillBridge logo" class="logo-img">
+      SkillBridge
+    </div>
+
+    <a href="admin-dashboard.html" class="active">Dashboard</a>
+    <a href="admin-users.html">Users</a>
+    <a href="admin-companies.html">Companies</a>
+    <a href="admin-jobs.html">Jobs</a>
+    <a href="login.html">Logout</a>
+  </div>
+
+  <!-- main content -->
+  <div class="main">
+
+    <div class="main-header">
+      <div>
+        <h1 id="pageTitle">Admin Dashboard</h1>
+        <p class="gray" id="pageSub">Platform overview</p>
+      </div>
+      <a href="admin-profile.html">
+          <img src="images/avatar.svg" alt="Admin avatar" class="avatar">
+        </a>
+    </div>
+
+    <div id="dashState"></div>
+    <div class="stats-row wrap" id="statsRow">
+      <div class="stat-card">
+        <h2 class="stat-number" id="studentsCount">–</h2>
+        <p class="gray">Students</p>
+      </div>
+      <div class="stat-card">
+        <h2 class="stat-number" id="companiesCount">–</h2>
+        <p class="gray">Companies</p>
+      </div>
+      <div class="stat-card">
+        <h2 class="stat-number" id="jobsCount">–</h2>
+        <p class="gray">Jobs</p>
+      </div>
+      <div class="stat-card">
+        <h2 class="stat-number" id="applicationsCount">–</h2>
+        <p class="gray">Applications</p>
+      </div>
+      <div class="stat-card">
+        <h2 class="stat-number red" id="pendingCount">–</h2>
+        <p class="gray">Companies awaiting approval</p>
+        <a href="admin-companies.html" class="stat-link">Review →</a>
+      </div>
+      <div class="stat-card">
+        <h2 class="stat-number" id="disabledCount">–</h2>
+        <p class="gray">Disabled accounts</p>
+        <a href="admin-users.html" class="stat-link">Manage →</a>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Platform Overview</h3>
+      <div class="overview-bars" id="overviewBars"></div>
+    </div>
+
+    <div class="panel">
+      <div class="section-header">
+        <h3>Contact Messages <span class="gray" id="unreadLabel"></span></h3>
+      </div>
+      <div class="messages-list" id="messagesList"></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/pages/admin-dashboard.js"></script>
+</body>
+</html>

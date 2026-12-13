@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SkillBridge Stage 9.3 — Jobs & Applications</title>
+    <style>
+      body {
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        max-width: 1100px;
+        margin: 30px auto;
+        padding: 0 16px;
+        color: #18212f;
+      }
+      button {
+        padding: 10px 16px;
+        cursor: pointer;
+      }
+      .hint {
+        background: #f2f6fb;
+        padding: 12px;
+        border-radius: 8px;
+      }
+      .credentials {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 12px;
+        margin: 14px 0;
+      }
+      .credentials label {
+        display: block;
+        font-weight: 600;
+      }
+      .credentials input {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 8px;
+        margin-top: 4px;
+      }
+      #summary {
+        margin: 16px 0;
+        font-weight: 700;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 18px;
+      }
+      th,
+      td {
+        padding: 9px;
+        border: 1px solid #ddd;
+        text-align: left;
+        vertical-align: top;
+      }
+      pre {
+        white-space: pre-wrap;
+        word-break: break-word;
+        margin: 4px 0;
+      }
+      .ok {
+        color: #087a35;
+      }
+      .bad {
+        color: #b42318;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Stage 9.3 — Jobs & Applications</h1>
+    <p class="hint">
+      <b>Development database only.</b> This suite creates two jobs and one
+      application, changes the application status, then closes the test job. It
+      does not delete the created records. Use the Stage 9.1 test accounts or
+      other active Student/Company accounts. The default credentials below are
+      the accounts created by your successful Stage 9.1 run; replace them if
+      needed.
+    </p>
+    <div class="credentials">
+      <label
+        >Student email<input
+          id="studentEmail"
+          value="stage9.student.1796167285202.y7iu3@example.test"
+          autocomplete="username"
+      /></label>
+      <label
+        >Student password<input
+          id="studentPassword"
+          type="password"
+          value="Stage9Student@123"
+          autocomplete="current-password"
+      /></label>
+      <label
+        >Owning Company email<input
+          id="companyEmail"
+          value="stage9.company.1796167285589.bd7k3@example.test"
+          autocomplete="username"
+      /></label>
+      <label
+        >Owning Company password<input
+          id="companyPassword"
+          type="password"
+          value="Stage9Company@123"
+          autocomplete="current-password"
+      /></label>
+      <label
+        >Other Company email (ownership test)<input
+          id="otherEmail"
+          value="demo.company@skillbridge.local"
+          autocomplete="username"
+      /></label>
+      <label
+        >Other Company password<input
+          id="otherPassword"
+          type="password"
+          value="Company@123"
+          autocomplete="current-password"
+      /></label>
+    </div>
+    <button id="run">Run Stage 9.3 Tests</button>
+    <button id="copy" disabled>Copy JSON</button>
+    <div id="summary">Ready.</div>
+    <div id="results"></div>
+    <script>
+      const API = "../api/";
+      let report = null;
+      const $ = (id) => document.getElementById(id);
+      async function req(path, options = {}) {
+        return fetch(API + path, { credentials: "same-origin", ...options });
+      }
+      async function body(r) {
+        try {
+          return await r.json();
+        } catch {
+          return null;
+        }
+      }
+      function add(name, ok, r, expected, details) {
+        report.tests.push({
+          name,
+          ok,
+          status: r?.status ?? null,
+          expected_status: expected,
+          details,
+        });
+      }
+      async function csrf() {
+        const r = await req("auth/csrf.php");
+        const b = await body(r);
+        if (!r.ok || !b?.success)
+          throw Error("Could not obtain CSRF token: " + JSON.stringify(b));
+        return b.data.csrf_token;
+      }
+      async function login(email, password, role) {
+        const token = await csrf();
+        const r = await req("auth/login.php", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-Token": token,
+          },
+          body: JSON.stringify({ email, password }),
+        });
+        const b = await body(r);
+        if (!r.ok || !b?.success)
+          throw Error("Login failed for " + role + ": " + JSON.stringify(b));
+        if (b.data?.user?.role !== role)
+          throw Error(
+            "Expected " + role + " account; received " + b.data?.user?.role,
+          );
+        return { user: b.data.user, csrf: b.data.csrf_token };
+      }
+      async function jsonReq(path, method, payload, token) {
+        return req(path, {
+          method,
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-Token": token,
+          },
+          body: JSON.stringify(payload),
+        });
+      }
+      async function main() {
+        report = {
+          stage: "9.3",
+          suite: "Jobs & Applications",
+          passed: 0,
+          failed: 0,
+          created_records: {},
+          tests: [],
+        };
+        const student = {
+          email: $("studentEmail").value.trim(),
+          password: $("studentPassword").value,
+        };
+        const company = {
+          email: $("companyEmail").value.trim(),
+          password: $("companyPassword").value,
+        };
+        const other = {
+          email: $("otherEmail").value.trim(),
+          password: $("otherPassword").value,
+        };
+        // Company creates the job and edits it before publishing.
+        let session = await login(company.email, company.password, "Company");
+        const companyId = Number(session.user.id);
+        let token = session.csrf;
+        let sr = await req("skills/index.php");
+        let sb = await body(sr);
+        const skills = sb?.data?.skills || [];
+        if (!sr.ok || !skills.length)
+          throw Error(
+            "At least one seeded skill is required. " + JSON.stringify(sb),
+          );
+        const skillId = Number(skills[0].id);
+        let r = await jsonReq(
+          "jobs/create.php",
+          "POST",
+          {
+            title: "Stage 9.3 Backend Test Job",
+            description:
+              "A test role for validating the SkillBridge job and application workflow.",
+            location: "Damanhur",
+            job_type: "Internship",
+            deadline: "2099-12-31",
+            skills: [{ skill_id: skillId, weight: 100 }],
+          },
+          token,
+        );
+        let b = await body(r);
+        const jobId = Number(b?.data?.job_id || 0);
+        report.created_records.primary_job_id = jobId;
+        add(
+          "Company creates a job with valid weighted skills",
+          r.status === 201 && !!jobId && b?.data?.status === "Closed",
+          r,
+          201,
+          b,
+        );
+        r = await req("jobs/show.php?id=" + jobId);
+        b = await body(r);
+        add(
+          "New job starts Closed and is visible to its owner",
+          r.status === 200 && b?.data?.job?.status === "Closed",
+          r,
+          200,
+          b,
+        );
+        r = await jsonReq(
+          "jobs/update.php",
+          "PATCH",
+          {
+            job_id: jobId,
+            title: "Stage 9.3 Updated Backend Role",
+            location: "Damanhur, Beheira",
+            job_type: "Part-time",
+          },
+          token,
+        );
+        b = await body(r);
+        add(
+          "Owning company can edit job details",
+          r.status === 200 && b?.success === true,
+          r,
+          200,
+          b,
+        );
+        r = await req("jobs/show.php?id=" + jobId);
+        b = await body(r);
+        const job = b?.data?.job || {};
+        add(
+          "Job edits are persisted",
+          r.status === 200 &&
+            job.title === "Stage 9.3 Updated Backend Role" &&
+            job.location === "Damanhur, Beheira" &&
+            job.job_type === "Part-time",
+          r,
+          200,
+          { title: job.title, location: job.location, job_type: job.job_type },
+        );
+        r = await jsonReq(
+          "jobs/update.php",
+          "PATCH",
+          { job_id: jobId, title: "x" },
+          token,
+        );
+        b = await body(r);
+        add(
+          "Invalid job edit is rejected",
+          r.status === 422 && b?.success === false,
+          r,
+          422,
+          b,
+        );
+        r = await jsonReq(
+          "jobs/status.php",
+          "PATCH",
+          { job_id: jobId, status: "Published" },
+          token,
+        );
+        b = await body(r);
+        add(
+          "Owning company can publish a valid future-deadline job",
+          r.status === 200 && b?.data?.status === "Published",
+          r,
+          200,
+          b,
+        );
+        r = await req(
+          "jobs/index.php?q=" +
+            encodeURIComponent("Stage 9.3 Updated Backend Role"),
+        );
+        b = await body(r);
+        const publicJobs = b?.data?.jobs || [];
+        add(
+          "Published job appears in public jobs list",
+          r.status === 200 && publicJobs.some((x) => Number(x.id) === jobId),
+          r,
+          200,
+          {
+            found: publicJobs.some((x) => Number(x.id) === jobId),
+            count: publicJobs.length,
+          },
+        );
+        // A past-deadline job must not be publishable.
+        r = await jsonReq(
+          "jobs/create.php",
+          "POST",
+          {
+            title: "Stage 9.3 Past Deadline Test",
+            description:
+              "This job exists only to verify deadline publication validation.",
+            deadline: "2000-01-01",
+            skills: [{ skill_id: skillId, weight: 100 }],
+          },
+          token,
+        );
+        b = await body(r);
+        const pastJobId = Number(b?.data?.job_id || 0);
+        report.created_records.past_deadline_job_id = pastJobId;
+        add(
+          "Company creates a job with a past deadline for validation",
+          r.status === 201 && !!pastJobId,
+          r,
+          201,
+          b,
+        );
+        if (pastJobId) {
+          r = await jsonReq(
+            "jobs/status.php",
+            "PATCH",
+            { job_id: pastJobId, status: "Published" },
+            token,
+          );
+          b = await body(r);
+          add(
+            "Past-deadline job cannot be published",
+            r.status === 422 && b?.success === false,
+            r,
+            422,
+            b,
+          );
+        }
+        // Student applies to the published job.
+        session = await login(student.email, student.password, "Student");
+        token = session.csrf;
+        r = await jsonReq(
+          "applications/create.php",
+          "POST",
+          { job_id: jobId },
+          token,
+        );
+        b = await body(r);
+        const applicationId = Number(b?.data?.application_id || 0);
+        report.created_records.application_id = applicationId;
+        add(
+          "Student can apply to the published job",
+          r.status === 201 && !!applicationId && b?.data?.status === "Applied",
+          r,
+          201,
+          b,
+        );
+        r = await jsonReq(
+          "applications/create.php",
+          "POST",
+          { job_id: jobId },
+          token,
+        );
+        b = await body(r);
+        add(
+          "Duplicate application is rejected",
+          r.status === 409 && b?.success === false,
+          r,
+          409,
+          b,
+        );
+        r = await req("applications/mine.php");
+        b = await body(r);
+        const mine = b?.data?.applications || [];
+        add(
+          "Student can see own submitted application",
+          r.status === 200 &&
+            mine.some((x) => Number(x.application_id) === applicationId),
+          r,
+          200,
+          {
+            application_found: mine.some(
+              (x) => Number(x.application_id) === applicationId,
+            ),
+            count: mine.length,
+          },
+        );
+        r = await jsonReq(
+          "applications/status.php",
+          "PATCH",
+          { application_id: applicationId, status: "Rejected" },
+          token,
+        );
+        b = await body(r);
+        add(
+          "Student cannot change application status",
+          r.status === 403 && b?.success === false,
+          r,
+          403,
+          b,
+        );
+        // Owning company reviews and updates the application.
+        session = await login(company.email, company.password, "Company");
+        token = session.csrf;
+        r = await req("applications/company.php");
+        b = await body(r);
+        const companyApps = b?.data?.applications || [];
+        add(
+          "Owning company can view applications to its jobs",
+          r.status === 200 &&
+            companyApps.some((x) => Number(x.application_id) === applicationId),
+          r,
+          200,
+          {
+            application_found: companyApps.some(
+              (x) => Number(x.application_id) === applicationId,
+            ),
+            count: companyApps.length,
+          },
+        );
+        r = await jsonReq(
+          "applications/status.php",
+          "PATCH",
+          { application_id: applicationId, status: "Shortlisted" },
+          token,
+        );
+        b = await body(r);
+        add(
+          "Owning company can shortlist an applicant",
+          r.status === 200 && b?.data?.status === "Shortlisted",
+          r,
+          200,
+          b,
+        );
+        // Another company must not be able to mutate this company's job/application.
+        session = await login(other.email, other.password, "Company");
+        token = session.csrf;
+        r = await jsonReq(
+          "jobs/update.php",
+          "PATCH",
+          { job_id: jobId, title: "Unauthorized overwrite attempt" },
+          token,
+        );
+        b = await body(r);
+        add(
+          "Other company cannot edit this job",
+          r.status === 403 && b?.success === false,
+          r,
+          403,
+          b,
+        );
+        r = await jsonReq(
+          "jobs/status.php",
+          "PATCH",
+          { job_id: jobId, status: "Closed" },
+          token,
+        );
+        b = await body(r);
+        add(
+          "Other company cannot change this job status",
+          r.status === 403 && b?.success === false,
+          r,
+          403,
+          b,
+        );
+        r = await jsonReq(
+          "applications/status.php",
+          "PATCH",
+          { application_id: applicationId, status: "Rejected" },
+          token,
+        );
+        b = await body(r);
+        add(
+          "Other company cannot change this application status",
+          r.status === 403 && b?.success === false,
+          r,
+          403,
+          b,
+        );
+        // Close as owner and ensure further applications are refused.
+        session = await login(company.email, company.password, "Company");
+        token = session.csrf;
+        r = await jsonReq(
+          "jobs/status.php",
+          "PATCH",
+          { job_id: jobId, status: "Closed" },
+          token,
+        );
+        b = await body(r);
+        add(
+          "Owning company can close its job",
+          r.status === 200 && b?.data?.status === "Closed",
+          r,
+          200,
+          b,
+        );
+        session = await login(student.email, student.password, "Student");
+        token = session.csrf;
+        r = await jsonReq(
+          "applications/create.php",
+          "POST",
+          { job_id: jobId },
+          token,
+        );
+        b = await body(r);
+        add(
+          "Student cannot apply after job is closed",
+          r.status === 404 && b?.success === false,
+          r,
+          404,
+          b,
+        );
+        r = await req("applications/mine.php");
+        b = await body(r);
+        const finalMine = b?.data?.applications || [];
+        const finalApp = finalMine.find(
+          (x) => Number(x.application_id) === applicationId,
+        );
+        add(
+          "Student sees company-updated application status",
+          r.status === 200 && finalApp?.application_status === "Shortlisted",
+          r,
+          200,
+          { application_status: finalApp?.application_status || null },
+        );
+      }
+      $("run").onclick = async () => {
+        $("run").disabled = true;
+        $("copy").disabled = true;
+        $("summary").textContent = "Running…";
+        $("results").innerHTML = "";
+        try {
+          await main();
+        } catch (e) {
+          report = report || {
+            stage: "9.3",
+            suite: "Jobs & Applications",
+            tests: [],
+          };
+          report.tests.push({
+            name: "Suite setup / execution",
+            ok: false,
+            status: null,
+            expected_status: null,
+            details: String(e),
+          });
+        }
+        report.passed = report.tests.filter((t) => t.ok).length;
+        report.failed = report.tests.length - report.passed;
+        $("summary").textContent =
+          `Completed: ${report.passed} passed, ${report.failed} failed`;
+        $("summary").className = report.failed ? "bad" : "ok";
+        const table = document.createElement("table");
+        table.innerHTML =
+          "<thead><tr><th>Test</th><th>Result</th><th>HTTP</th><th>Details</th></tr></thead><tbody></tbody>";
+        for (const t of report.tests) {
+          const tr = document.createElement("tr");
+          [
+            t.name,
+            t.ok ? "PASS" : "FAIL",
+            t.status ?? "—",
+            JSON.stringify(t.details),
+          ].forEach((v, i) => {
+            const td = document.createElement("td");
+            if (i === 3) {
+              const pre = document.createElement("pre");
+              pre.textContent = v;
+              td.append(pre);
+            } else td.textContent = v;
+            if (i === 1) td.className = t.ok ? "ok" : "bad";
+            tr.append(td);
+          });
+          table.querySelector("tbody").append(tr);
+        }
+        $("results").replaceChildren(table);
+        $("copy").disabled = false;
+        $("run").disabled = false;
+      };
+      $("copy").onclick = async () => {
+        if (report) {
+          await navigator.clipboard.writeText(JSON.stringify(report, null, 2));
+          $("copy").textContent = "Copied";
+        }
+      };
+    </script>
+  </body>
+</html>

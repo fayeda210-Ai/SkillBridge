@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login</title>
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="login">
+  <noscript><p style="padding:20px;text-align:center">SkillBridge needs JavaScript enabled.</p></noscript>
+
+  <div class="auth-page">
+    <div class="auth-card">
+
+      <a href="index.html" class="logo auth-logo">
+        <img src="images/logo.svg" alt="SkillBridge logo" class="logo-img">
+        SkillBridge
+      </a>
+
+      <h1>Welcome Back</h1>
+      <p class="gray auth-sub">Sign in to your account</p>
+
+      <form id="loginForm" novalidate>
+        <div class="success-box" id="authNotice" hidden></div>
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+        <p class="field-error" data-error-for="email" hidden></p>
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="current-password" data-toggle-password required>
+        <p class="field-error" data-error-for="password" hidden></p>
+        <p class="error-box" id="errorMsg" role="alert" hidden></p>
+        <button type="submit" class="btn auth-btn" id="loginBtn">Login</button>
+      </form>
+
+      <p class="gray auth-or">or</p>
+      <p class="gray auth-link">Don't have an account? <a href="register.html">Register</a></p>
+
+    </div>
+  </div>
+
+  <script type="module" src="js/pages/login.js"></script>
+</body>
+</html>

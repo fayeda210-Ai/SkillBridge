@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify Email - SkillBridge</title>
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="verify-email">
+  <noscript><p style="padding:20px;text-align:center">SkillBridge needs JavaScript enabled.</p></noscript>
+  <div class="auth-page">
+    <div class="auth-card">
+      <a href="index.html" class="logo auth-logo">
+        <img src="images/logo.svg" alt="SkillBridge logo" class="logo-img">
+        SkillBridge
+      </a>
+      <h1>Email Verification</h1>
+      <p class="gray auth-sub">Confirming your email address</p>
+
+      <div class="verify-state" id="verifyState" role="status" aria-live="polite">
+        <div class="page-loading"><span class="spinner" aria-hidden="true"></span>Verifying…</div>
+      </div>
+
+      <form id="resendForm" novalidate hidden>
+        <p class="gray auth-sub">Need a new link? Enter your email and we will send another one.</p>
+        <label for="resendEmail">Email Address</label>
+        <input type="email" id="resendEmail" name="email" placeholder="you@example.com" autocomplete="email" required>
+        <p class="field-error" data-error-for="email" hidden></p>
+        <p class="error-box" id="resendMsg" hidden></p>
+        <button type="submit" class="btn auth-btn" id="resendBtn">Resend verification email</button>
+      </form>
+
+      <p class="gray auth-link"><a href="login.html" id="backToLogin">Back to Login</a></p>
+    </div>
+  </div>
+  <script type="module" src="js/pages/verify-email.js"></script>
+</body>
+</html>

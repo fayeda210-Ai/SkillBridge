@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About</title>
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="about">
+  <noscript><p style="padding:20px;text-align:center">SkillBridge needs JavaScript enabled.</p></noscript>
+
+  <!-- navbar -->
+  <div class="navbar" data-navbar>
+    <div class="logo">
+      <img src="images/logo.svg" alt="SkillBridge logo" class="logo-img">
+      SkillBridge
+    </div>
+
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="jobs.html">Jobs</a>
+      <a href="about.html" class="active">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+
+    <div class="nav-buttons">
+      <a href="login.html" class="btn-outline">Login</a>
+      <a href="register.html" class="btn">Register</a>
+    </div>
+  </div>
+
+  <!-- page content -->
+  <div class="page">
+    <h1>About SkillBridge</h1>
+    <p class="gray">Connecting skills with opportunities</p>
+
+    <div class="panel about-mission" id="aboutMission">
+      <h3>Our Mission</h3>
+      <p class="gray">SkillBridge helps students find internships and jobs that match their skills and goals, and helps companies discover the right talent quickly.</p>
+    </div>
+
+    <div class="two-panels">
+      <div class="panel" id="aboutStudents">
+        <h3>For Students</h3>
+        <p class="gray">Create a profile, upload your CV, add your skills, and see how well you match every job.</p>
+      </div>
+
+      <div class="panel" id="aboutCompanies">
+        <h3>For Companies</h3>
+        <p class="gray">Post jobs, set the skills you need, and review applicants ranked by their match score.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- footer -->
+  <div class="footer" id="footer">
+    <div class="footer-left">
+      <div class="logo">
+        <img src="images/logo.svg" alt="SkillBridge logo" class="logo-img">
+        SkillBridge
+      </div>
+      <p class="gray">Connecting skills with opportunities</p>
+    </div>
+
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <a href="jobs.html">Jobs</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+
+    <div class="footer-col" data-audience="Student">
+      <h4>For Students</h4>
+      <a href="student-profile.html">Profile</a>
+      <a href="applications.html">Applications</a>
+      <a href="saved-jobs.html">Saved Jobs</a>
+    </div>
+
+    <div class="footer-col" data-audience="Company">
+      <h4>For Companies</h4>
+      <a href="create-job.html">Post a Job</a>
+      <a href="company-dashboard.html">Dashboard</a>
+    </div>
+  </div>
+
+  <script type="module" src="js/pages/about.js"></script>
+</body>
+</html>

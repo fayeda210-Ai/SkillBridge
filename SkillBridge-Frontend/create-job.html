@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Job</title>
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="create-job" data-auth="Company">
+  <noscript><p style="padding:20px;text-align:center">SkillBridge needs JavaScript enabled.</p></noscript>
+
+  <!-- sidebar -->
+  <div class="sidebar">
+    <div class="logo">
+      <img src="images/logo.svg" alt="SkillBridge logo" class="logo-img">
+      SkillBridge
+    </div>
+
+    <a href="company-dashboard.html">Dashboard</a>
+    <a href="my-jobs.html" class="active">My Jobs</a>
+    <a href="applicants.html">Applicants</a>
+    <a href="company-profile.html">Profile</a>
+    <a href="login.html">Logout</a>
+  </div>
+
+  <!-- main content -->
+  <div class="main">
+
+    <div class="main-header">
+      <div>
+        <h1 id="pageTitle">Create New Job</h1>
+        <p class="gray" id="pageSub">Describe the role and required skills</p>
+      </div>
+      <a href="company-profile.html">
+          <img src="images/avatar.svg" alt="Company avatar" class="avatar">
+        </a>
+    </div>
+
+    <div id="formState"></div>
+    <div class="form-card" id="formCard">
+      <form id="createJobForm" novalidate>
+        <div class="error-box" id="formError" hidden></div>
+        <div class="create-layout">
+          <div class="create-left">
+            <label for="jobTitle">Job Title</label>
+            <input type="text" id="jobTitle" name="title" placeholder="Frontend Developer" maxlength="180" required>
+            <p class="field-error" data-error-for="title" hidden></p>
+
+            <label for="jobDesc">Description</label>
+            <textarea id="jobDesc" name="description" placeholder="Describe the role (at least 20 characters)..." required></textarea>
+            <p class="field-error" data-error-for="description" hidden></p>
+
+            <div class="two-cols">
+              <div>
+                <label for="jobType">Job Type</label>
+                <select id="jobType" name="job_type"></select>
+                <p class="field-error" data-error-for="job_type" hidden></p>
+              </div>
+              <div>
+                <label for="jobLocation">Location</label>
+                <input type="text" id="jobLocation" name="location" placeholder="Cairo, Remote..." maxlength="180">
+                <p class="field-error" data-error-for="location" hidden></p>
+              </div>
+            </div>
+
+            <label for="deadline">Deadline</label>
+            <input type="date" id="deadline" name="deadline" required>
+            <p class="field-error" data-error-for="deadline" hidden></p>
+          </div>
+
+          <div class="create-right">
+            <h3>Required Skills</h3>
+            <div class="skill-adder">
+              <select id="skillSelect" name="skills" aria-label="Add a required skill"></select>
+              <button type="button" class="btn-outline btn-sm" id="addSkillBtn">Add</button>
+            </div>
+            <div id="skillRows"></div>
+            <p class="total-weight" id="totalWeight">Total weight: 0%</p>
+            <p class="field-error" data-error-for="skills" hidden></p>
+            <button type="button" class="btn-outline btn-sm" id="splitEvenBtn">Split weights evenly</button>
+          </div>
+        </div>
+
+        <div class="form-buttons">
+          <button type="submit" class="btn form-btn" id="publishBtn">Publish Job</button>
+          <button type="button" class="btn-outline" id="draftBtn">Save as Draft</button>
+          <a href="my-jobs.html" class="btn-outline">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="js/pages/create-job.js"></script>
+</body>
+</html>

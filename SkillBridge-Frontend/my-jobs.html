@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Jobs</title>
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="my-jobs" data-auth="Company">
+  <noscript><p style="padding:20px;text-align:center">SkillBridge needs JavaScript enabled.</p></noscript>
+
+  <!-- sidebar -->
+  <div class="sidebar">
+    <div class="logo">
+      <img src="images/logo.svg" alt="SkillBridge logo" class="logo-img">
+      SkillBridge
+    </div>
+
+    <a href="company-dashboard.html">Dashboard</a>
+    <a href="my-jobs.html" class="active">My Jobs</a>
+    <a href="applicants.html">Applicants</a>
+    <a href="company-profile.html">Profile</a>
+    <a href="login.html">Logout</a>
+  </div>
+
+  <!-- main content -->
+  <div class="main">
+
+    <div class="main-header">
+      <div>
+        <h1 id="pageTitle">My Jobs</h1>
+        <p class="gray" id="pageSub">Manage your job posts</p>
+      </div>
+      <div class="header-right">
+        <a href="create-job.html" class="btn">Create Job</a>
+        <a href="company-profile.html">
+          <img src="images/avatar.svg" alt="Company avatar" class="avatar">
+        </a>
+      </div>
+    </div>
+
+    <div class="filters">
+      <select id="statusFilter" aria-label="Filter by status">
+        <option value="">All Statuses</option>
+      </select>
+    </div>
+    <div class="table-card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Title</th>
+            <th scope="col">Status</th>
+            <th scope="col">Applicants</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="myJobsBody"></tbody>
+      </table>
+    </div>
+    <div class="pagination" id="pagination" hidden></div>
+    <p class="gray pagination-info" id="pageInfo" hidden></p>
+  </div>
+
+  <script type="module" src="js/pages/my-jobs.js"></script>
+</body>
+</html>

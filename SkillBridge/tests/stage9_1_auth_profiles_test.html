@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SkillBridge — Stage 9.1 Auth & Profiles Tests</title>
+    <style>
+      body {
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        max-width: 980px;
+        margin: 32px auto;
+        padding: 0 16px;
+        color: #18212f;
+      }
+      h1 {
+        margin-bottom: 6px;
+      }
+      .muted {
+        color: #596579;
+      }
+      .bar {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin: 18px 0;
+      }
+      button {
+        border: 0;
+        border-radius: 8px;
+        padding: 10px 16px;
+        background: #155eef;
+        color: white;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: wait;
+      }
+      #summary {
+        padding: 12px;
+        border-radius: 8px;
+        background: #f1f5f9;
+        margin: 16px 0;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        background: #101828;
+        color: #e6edf5;
+        padding: 14px;
+        border-radius: 8px;
+        min-height: 180px;
+      }
+      .warning {
+        background: #fff7e6;
+        padding: 12px;
+        border-left: 4px solid #d97706;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Stage 9.1 — Authentication & Profiles</h1>
+    <p class="muted">
+      Registration, duplicate email handling, profile retrieval/update, and
+      invalid payload checks.
+    </p>
+    <div class="warning">
+      <strong>Test data:</strong> This runner creates two uniquely named
+      accounts (one Student and one Company) and does not delete them. Run
+      against a development database only. Existing demo accounts are not
+      modified.
+    </div>
+    <div class="bar">
+      <button id="run">Run Stage 9.1 tests</button
+      ><button id="copy" disabled>Copy JSON result</button>
+    </div>
+    <div id="summary">Ready.</div>
+    <pre id="output">No tests have run.</pre>
+    <script>
+      (() => {
+        const api = new URL("../api/", location.href).href;
+        const runButton = document.getElementById("run");
+        const copyButton = document.getElementById("copy");
+        const output = document.getElementById("output");
+        const summary = document.getElementById("summary");
+        let finalResult = null;
+        const results = [];
+
+        async function request(
+          path,
+          { method = "GET", body, csrf, headers = {} } = {},
+        ) {
+          const options = {
+            method,
+            credentials: "same-origin",
+            headers: { ...headers },
+          };
+          if (body !== undefined) {
+            options.headers["Content-Type"] = "application/json";
+            options.body = JSON.stringify(body);
+          }
+          if (csrf) options.headers["X-CSRF-Token"] = csrf;
+          const response = await fetch(api + path, options);
+          const contentType = response.headers.get("content-type") || "";
+          let data;
+          if (contentType.includes("application/json"))
+            data = await response.json();
+          else data = { raw: await response.text(), contentType };
+          return { status: response.status, data };
+        }
+        function record(name, actual, expectedStatus, predicate = () => true) {
+          const ok = actual.status === expectedStatus && predicate(actual.data);
+          results.push({
+            name,
+            ok,
+            status: actual.status,
+            expected_status: expectedStatus,
+            body: actual.data,
+          });
+        }
+        async function csrf() {
+          const r = await request("auth/csrf.php");
+          if (r.status !== 200 || !r.data?.success || !r.data?.data?.csrf_token)
+            throw new Error(
+              "Could not obtain CSRF token: " + JSON.stringify(r),
+            );
+          return r.data.data.csrf_token;
+        }
+        async function testStudent() {
+          let token = await csrf();
+          const email = `stage9.student.${Date.now()}.${Math.random().toString(36).slice(2, 7)}@example.test`;
+          const payload = {
+            email,
+            password: "Stage9Student@123",
+            role: "Student",
+            full_name: "Stage 9 Test Student",
+            university: "Test University",
+            major: "Software Engineering",
+          };
+          let r = await request("auth/register.php", {
+            method: "POST",
+            body: payload,
+            csrf: token,
+          });
+          record(
+            "Student registration",
+            r,
+            201,
+            (d) => d?.success === true && d?.data?.user?.role === "Student",
+          );
+          token = r.data?.data?.csrf_token || token;
+          r = await request("auth/register.php", {
+            method: "POST",
+            body: payload,
+            csrf: token,
+          });
+          record(
+            "Student duplicate email rejected",
+            r,
+            409,
+            (d) => d?.success === false,
+          );
+          r = await request("student/profile.php");
+          record(
+            "New student profile retrieval",
+            r,
+            200,
+            (d) =>
+              d?.success === true &&
+              d?.data?.profile?.full_name === "Stage 9 Test Student",
+          );
+          r = await request("student/profile.php", {
+            method: "PUT",
+            csrf: token,
+            body: {
+              full_name: "Stage 9 Student Updated",
+              university: "Updated University",
+              major: "Backend Development",
+              bio: "Profile update test",
+              skills: [],
+            },
+          });
+          record("Student profile update", r, 200, (d) => d?.success === true);
+          r = await request("student/profile.php");
+          record(
+            "Student profile update persisted",
+            r,
+            200,
+            (d) =>
+              d?.data?.profile?.full_name === "Stage 9 Student Updated" &&
+              d?.data?.profile?.university === "Updated University",
+          );
+          r = await request("student/profile.php", {
+            method: "PUT",
+            csrf: token,
+            body: { full_name: "X" },
+          });
+          record(
+            "Invalid student profile rejected",
+            r,
+            422,
+            (d) => d?.success === false && !!d?.errors,
+          );
+          return { email, password: payload.password };
+        }
+        async function testCompany() {
+          let token = await csrf();
+          const email = `stage9.company.${Date.now()}.${Math.random().toString(36).slice(2, 7)}@example.test`;
+          const payload = {
+            email,
+            password: "Stage9Company@123",
+            role: "Company",
+            company_name: "Stage 9 Test Company",
+            website: "https://example.test",
+          };
+          let r = await request("auth/register.php", {
+            method: "POST",
+            body: payload,
+            csrf: token,
+          });
+          record(
+            "Company registration",
+            r,
+            201,
+            (d) => d?.success === true && d?.data?.user?.role === "Company",
+          );
+          token = r.data?.data?.csrf_token || token;
+          r = await request("auth/register.php", {
+            method: "POST",
+            body: payload,
+            csrf: token,
+          });
+          record(
+            "Company duplicate email rejected",
+            r,
+            409,
+            (d) => d?.success === false,
+          );
+          r = await request("company/profile.php");
+          record(
+            "New company profile retrieval",
+            r,
+            200,
+            (d) =>
+              d?.success === true &&
+              d?.data?.profile?.company_name === "Stage 9 Test Company",
+          );
+          r = await request("company/profile.php", {
+            method: "PUT",
+            csrf: token,
+            body: {
+              company_name: "Stage 9 Company Updated",
+              description: "Updated company profile test",
+              website: "https://updated.example.test",
+            },
+          });
+          record("Company profile update", r, 200, (d) => d?.success === true);
+          r = await request("company/profile.php");
+          record(
+            "Company profile update persisted",
+            r,
+            200,
+            (d) =>
+              d?.data?.profile?.company_name === "Stage 9 Company Updated" &&
+              d?.data?.profile?.website === "https://updated.example.test",
+          );
+          r = await request("company/profile.php", {
+            method: "PUT",
+            csrf: token,
+            body: { company_name: "X", website: "javascript:alert(1)" },
+          });
+          record(
+            "Invalid company profile / unsafe URL rejected",
+            r,
+            422,
+            (d) => d?.success === false && !!d?.errors,
+          );
+          return { email, password: payload.password };
+        }
+        runButton.addEventListener("click", async () => {
+          runButton.disabled = true;
+          copyButton.disabled = true;
+          results.length = 0;
+          summary.textContent = "Running tests…";
+          output.textContent = "";
+          const created = {};
+          try {
+            created.student = await testStudent();
+            created.company = await testCompany();
+          } catch (error) {
+            results.push({
+              name: "Runner execution",
+              ok: false,
+              error: String(error),
+            });
+          }
+          const passed = results.filter((x) => x.ok).length,
+            failed = results.length - passed;
+          finalResult = {
+            stage: "9.1",
+            suite: "Authentication & Profiles",
+            passed,
+            failed,
+            created_test_accounts: created,
+            tests: results,
+          };
+          output.textContent = JSON.stringify(finalResult, null, 2);
+          summary.textContent = `Completed: ${passed} passed, ${failed} failed.`;
+          copyButton.disabled = false;
+          runButton.disabled = false;
+        });
+        copyButton.addEventListener("click", async () => {
+          if (finalResult) {
+            await navigator.clipboard.writeText(
+              JSON.stringify(finalResult, null, 2),
+            );
+            copyButton.textContent = "Copied";
+            setTimeout(
+              () => (copyButton.textContent = "Copy JSON result"),
+              1500,
+            );
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

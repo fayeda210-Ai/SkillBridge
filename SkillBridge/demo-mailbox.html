@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SkillBridge - Demo Mailbox</title>
+  <style>
+    :root { font-family: Tahoma, Arial, sans-serif; color: #182230; }
+    body { margin: 0; background: #f3f5f9; }
+    main { max-width: 860px; margin: 28px auto; padding: 0 16px 40px; }
+    h1 { margin: 0 0 6px; font-size: 24px; }
+    p.note { margin: 0 0 18px; color: #526071; line-height: 1.8; }
+    .bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    input, button { font: inherit; padding: 9px 12px; border-radius: 8px; border: 1px solid #cbd4e1; }
+    input { flex: 1; min-width: 220px; background: #fff; }
+    button { cursor: pointer; background: #1f5eff; color: #fff; border-color: #1f5eff; }
+    button.secondary { background: #fff; color: #1f5eff; }
+    .mail { background: #fff; border: 1px solid #e1e6ef; border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+    .mail h2 { margin: 0 0 6px; font-size: 16px; }
+    .meta { color: #66758a; font-size: 13px; margin-bottom: 8px; direction: ltr; text-align: right; }
+    .token { font-family: Consolas, monospace; font-size: 12px; background: #f3f5f9; padding: 6px 8px; border-radius: 6px; direction: ltr; text-align: left; word-break: break-all; }
+    .actions { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .ok { color: #11794a; } .err { color: #b3261e; }
+    .empty { text-align: center; color: #66758a; padding: 30px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>صندوق البريد التجريبي</h1>
+  <p class="note">
+    وضع العرض (<code>MAIL_MODE=demo</code>) مابيبعتش إيميلات حقيقية. كل رسالة تفعيل أو استعادة كلمة مرور بتظهر هنا.
+    التفعيل لسه إجباري: لازم تضغطي على الزر أو تستخدمي الرابط عشان الحساب يتفعّل.
+    الصفحة دي شغالة على الجهاز اللي عليه السيرفر بس.
+  </p>
+  <p class="note"><a href="demo-register.html">Register a demo student</a> first, then return here to activate the account.</p>
+  <div class="bar">
+    <input id="filter" type="email" placeholder="فلتر بالإيميل (اختياري) مثال: student@test.com" dir="ltr">
+    <button class="secondary" id="refresh">تحديث</button>
+  </div>
+  <div id="list"></div>
+</main>
+<script>
+  const api = (p) => new URL('api/' + p, window.location.href).toString();
+  const list = document.getElementById('list');
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  async function load() {
+    const email = document.getElementById('filter').value.trim();
+    const q = email ? '?email=' + encodeURIComponent(email) : '';
+    let data;
+    try {
+      const res = await fetch(api('dev/outbox.php') + q, { cache: 'no-store' });
+      data = await res.json();
+      if (!res.ok) throw new Error(data.message || res.status);
+    } catch (e) {
+      list.innerHTML = '<div class="empty err">تعذر تحميل الرسائل: ' + esc(e.message) + '<br>تأكدي إن <code>MAIL_MODE=demo</code> في config/local.php</div>';
+      return;
+    }
+    const msgs = data.data.messages;
+    if (!msgs.length) { list.innerHTML = '<div class="empty">مفيش رسائل لسه.</div>'; return; }
+    list.innerHTML = msgs.map((m, i) => {
+      const isReset = m.purpose === 'password_reset';
+      return `<div class="mail" data-i="${i}">
+        <h2>${esc(m.subject)}</h2>
+        <div class="meta">To: ${esc(m.to)} &middot; ${esc(m.sent_at)}</div>
+        <div class="token">${esc(m.token || m.url)}</div>
+        <div class="actions">
+          ${isReset
+            ? '<input type="password" class="newpw" placeholder="كلمة المرور الجديدة (8 حروف على الأقل)" dir="ltr"><button class="do-reset">تغيير كلمة المرور</button>'
+            : '<button class="do-verify">تفعيل الحساب الآن</button>'}
+          <button class="secondary copy">نسخ الرابط</button>
+          <span class="result"></span>
+        </div></div>`;
+    }).join('');
+    list.querySelectorAll('.mail').forEach((el) => {
+      const m = msgs[el.dataset.i]; const out = el.querySelector('.result');
+      const show = (ok, text) => { out.className = 'result ' + (ok ? 'ok' : 'err'); out.textContent = text; };
+      const post = async (path, body) => {
+        const r = await fetch(api(path), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const j = await r.json(); show(r.ok && j.success, j.message || r.status);
+      };
+      el.querySelector('.copy').onclick = () => navigator.clipboard?.writeText(m.url).then(() => show(true, 'تم النسخ'));
+      const v = el.querySelector('.do-verify'); if (v) v.onclick = () => post('auth/verify-email.php', { token: m.token });
+      const r = el.querySelector('.do-reset'); if (r) r.onclick = () => post('auth/reset-password.php', { token: m.token, password: el.querySelector('.newpw').value });
+    });
+  }
+  document.getElementById('refresh').onclick = load;
+  document.getElementById('filter').addEventListener('keydown', (e) => { if (e.key === 'Enter') load(); });
+  load();
+</script>
+</body>
+</html>

@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SkillBridge API Test Runner</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Tahoma, Arial, sans-serif;
+      }
+      body {
+        margin: 0;
+        background: #f3f5f9;
+        color: #182230;
+      }
+      main {
+        max-width: 920px;
+        margin: 32px auto;
+        padding: 0 16px 40px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #e1e6ef;
+        border-radius: 14px;
+        padding: 20px;
+        margin: 14px 0;
+        box-shadow: 0 4px 18px #1822300a;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 25px;
+      }
+      h2 {
+        margin: 0 0 14px;
+        font-size: 18px;
+      }
+      p {
+        line-height: 1.7;
+        color: #526071;
+      }
+      .warning {
+        border-right: 4px solid #e0a126;
+        background: #fff8e8;
+        padding: 10px 14px;
+        border-radius: 8px;
+      }
+      label {
+        display: block;
+        margin: 10px 0 6px;
+        font-weight: 700;
+      }
+      input,
+      select,
+      button {
+        font: inherit;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid #cbd4e1;
+      }
+      input,
+      select {
+        width: 100%;
+        box-sizing: border-box;
+        background: white;
+      }
+      button {
+        cursor: pointer;
+        background: #185adb;
+        color: white;
+        border: 0;
+        margin: 8px 6px 0 0;
+      }
+      button.secondary {
+        background: #536273;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: wait;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .result {
+        padding: 10px 12px;
+        border-radius: 8px;
+        margin: 8px 0;
+        background: #f2f4f7;
+        font-size: 14px;
+      }
+      .pass {
+        background: #e9f8ef;
+        color: #176b38;
+      }
+      .fail {
+        background: #fff0f0;
+        color: #a32222;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        direction: ltr;
+        text-align: left;
+        background: #111827;
+        color: #e5edf8;
+        border-radius: 8px;
+        padding: 12px;
+        max-height: 260px;
+        overflow: auto;
+      }
+      @media (max-width: 650px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        main {
+          margin-top: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="card">
+        <h1>اختبار SkillBridge Backend</h1>
+        <p>
+          أداة محلية لتجربة تسجيل الدخول والـ APIs حسب دور الحساب. اختبارات
+          Stage 8 تنشئ وظيفتين اختباريتين بحساب Company؛ الوظيفة ذات الموعد
+          المستقبلي تُعاد إلى Closed بعد اختبار النشر، والوظيفة ذات الموعد
+          السابق تظل Closed في قاعدة البيانات. لا تحذف الأداة سجلات الاختبار
+          تلقائيًا.
+        </p>
+        <p class="warning">
+          <strong>تنبيه:</strong> الأداة مخصصة للتطوير المحلي فقط. لا ترفع مجلد
+          tests إلى استضافة الإنتاج، واحذف هذه الصفحة بعد انتهاء الاختبارات.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>1) تسجيل الدخول</h2>
+        <div class="grid">
+          <div>
+            <label for="role">نوع الحساب التجريبي</label>
+            <select id="role">
+              <option value="Student">Student</option>
+              <option value="Company">Company</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+          <div>
+            <label for="email">البريد الإلكتروني</label>
+            <input
+              id="email"
+              type="email"
+              autocomplete="username"
+              value="demo.student@skillbridge.local"
+            />
+          </div>
+        </div>
+        <label for="password">كلمة المرور</label>
+        <input
+          id="password"
+          type="password"
+          autocomplete="current-password"
+          value="Student@123"
+        />
+        <button id="loginBtn">تسجيل الدخول وتشغيل الاختبارات</button>
+        <button id="logoutBtn" class="secondary">تسجيل الخروج</button>
+        <div id="loginState" class="result">لم يتم تسجيل الدخول بعد.</div>
+      </section>
+
+      <section class="card">
+        <h2>2) نتائج الاختبارات</h2>
+        <div id="results">
+          <div class="result">سجّل الدخول لتبدأ الاختبارات.</div>
+        </div>
+        <pre id="details">ستظهر تفاصيل الاستجابات هنا.</pre>
+      </section>
+
+      <section class="card">
+        <h2>3) اختبار رفع CV (اختياري — Student فقط)</h2>
+        <p>
+          اختر ملف PDF أو DOC أو DOCX لا يتجاوز 5 MB. سيُحفظ الملف في حساب
+          الطالب التجريبي الحالي.
+        </p>
+        <input id="cvFile" type="file" accept=".pdf,.doc,.docx" />
+        <button id="uploadBtn" class="secondary">رفع ملف CV</button>
+        <div id="uploadResult" class="result">لم يتم رفع ملف.</div>
+      </section>
+    </main>
+    <script>
+      (() => {
+        const apiBase = new URL("../api/", window.location.href);
+        let csrfToken = "";
+        let currentRole = "";
+        let currentUserId = 0;
+        const $ = (id) => document.getElementById(id);
+        const demo = {
+          Student: ["demo.student@skillbridge.local", "Student@123"],
+          Company: ["demo.company@skillbridge.local", "Company@123"],
+          Admin: ["demo.admin@skillbridge.local", "Admin@123"],
+        };
+        const endpoint = (path) => new URL(path, apiBase).toString();
+        // Build YYYY-MM-DD from the browser's local calendar date. Using
+        // toISOString() here can shift a date by one day across time zones.
+        function localDateOffset(days) {
+          const date = new Date();
+          date.setHours(12, 0, 0, 0);
+          date.setDate(date.getDate() + days);
+          const year = date.getFullYear();
+          const month = String(date.getMonth() + 1).padStart(2, "0");
+          const day = String(date.getDate()).padStart(2, "0");
+          return `${year}-${month}-${day}`;
+        }
+        const output = (value) => {
+          $("details").textContent =
+            typeof value === "string" ? value : JSON.stringify(value, null, 2);
+        };
+        const setResult = (name, ok, detail) => {
+          const row = document.createElement("div");
+          row.className = "result " + (ok ? "pass" : "fail");
+          row.textContent = `${ok ? "نجح" : "فشل"} — ${name}${detail ? " — " + detail : ""}`;
+          $("results").appendChild(row);
+        };
+        async function request(path, options = {}) {
+          const response = await fetch(endpoint(path), {
+            credentials: "same-origin",
+            ...options,
+          });
+          const contentType = response.headers.get("content-type") || "";
+          let body;
+          if (contentType.includes("application/json"))
+            body = await response.json();
+          else body = await response.text();
+          return {
+            status: response.status,
+            ok: response.ok,
+            body,
+            contentType,
+          };
+        }
+        async function getCsrf() {
+          const result = await request("auth/csrf.php");
+          if (!result.ok || !result.body?.data?.csrf_token)
+            throw new Error(
+              "تعذر الحصول على CSRF token: " + JSON.stringify(result.body),
+            );
+          csrfToken = result.body.data.csrf_token;
+        }
+        async function login() {
+          await getCsrf();
+          const result = await request("auth/login.php", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRF-Token": csrfToken,
+            },
+            body: JSON.stringify({
+              email: $("email").value.trim(),
+              password: $("password").value,
+            }),
+          });
+          if (!result.ok || !result.body?.success)
+            throw new Error(
+              `فشل تسجيل الدخول (HTTP ${result.status}): ${JSON.stringify(result.body)}`,
+            );
+          csrfToken = result.body.data.csrf_token;
+          currentRole = result.body.data.user.role;
+          currentUserId = Number(result.body.data.user.id);
+          $("loginState").className = "result pass";
+          $("loginState").textContent =
+            `تم تسجيل الدخول: ${result.body.data.user.email} — ${currentRole}`;
+          return result.body.data.user;
+        }
+        async function check(
+          name,
+          path,
+          expectedRole = null,
+          expectedStatus = 200,
+        ) {
+          try {
+            const result = await request(path);
+            const ok =
+              result.status === expectedStatus &&
+              (expectedStatus !== 200 || result.body?.success === true);
+            setResult(name, ok, `HTTP ${result.status}`);
+            return { name, ok, status: result.status, body: result.body };
+          } catch (error) {
+            setResult(name, false, error.message);
+            return { name, ok: false, error: error.message };
+          }
+        }
+        async function checkWithOptions(name, path, options, expectedStatus) {
+          try {
+            const result = await request(path, options);
+            const ok = result.status === expectedStatus;
+            setResult(
+              name,
+              ok,
+              `HTTP ${result.status} (expected ${expectedStatus})`,
+            );
+            return { name, ok, status: result.status, body: result.body };
+          } catch (error) {
+            setResult(name, false, error.message);
+            return { name, ok: false, error: error.message };
+          }
+        }
+        async function runTests() {
+          $("results").innerHTML = "";
+          const summary = [];
+          summary.push(await check("Health + Database", "health.php"));
+          summary.push(await check("Skills list", "skills/index.php"));
+          summary.push(await check("Published jobs list", "jobs/index.php"));
+          summary.push(await check("Job details (ID 1)", "jobs/show.php?id=1"));
+          summary.push(await check("Current session", "auth/me.php"));
+
+          // These mutation probes intentionally omit CSRF and must be rejected before
+          // request-body processing or any database write can occur.
+          const csrfProbe = {
+            Student: ["applications/create.php", "POST"],
+            Company: ["applications/status.php", "PATCH"],
+            Admin: ["admin/users/status.php", "PATCH"],
+          }[currentRole];
+          summary.push(
+            await checkWithOptions(
+              "CSRF protection on write endpoints",
+              csrfProbe[0],
+              { method: csrfProbe[1] },
+              403,
+            ),
+          );
+
+          if (currentRole === "Student") {
+            summary.push(await check("Student profile", "student/profile.php"));
+            summary.push(
+              await check("My applications", "applications/mine.php"),
+            );
+            summary.push(
+              await check("Match score (Job ID 1)", "jobs/match.php?id=1"),
+            );
+            summary.push(
+              await check(
+                "Role protection: Admin dashboard denied",
+                "admin/dashboard.php",
+                null,
+                403,
+              ),
+            );
+            summary.push(
+              await check(
+                "CV privacy: cannot inspect another student CV",
+                "cv/download.php?student_id=999999",
+                null,
+                403,
+              ),
+            );
+            summary.push(
+              await check(
+                "Role protection: XML export denied",
+                "admin/export.php?type=users",
+                null,
+                403,
+              ),
+            );
+          } else if (currentRole === "Company") {
+            summary.push(await check("Company profile", "company/profile.php"));
+            summary.push(
+              await check(
+                "Applications for this company",
+                "applications/company.php",
+              ),
+            );
+
+            // Stage 8 integration probes. These create disposable jobs owned by the
+            // signed-in demo Company account; no existing job is modified.
+            const testSkills = [
+              { skill_id: 1, weight: 50 },
+              { skill_id: 2, weight: 50 },
+            ];
+            const uniqueSuffix = Date.now();
+            async function createStage8Job(name, deadline) {
+              return request("jobs/create.php", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "X-CSRF-Token": csrfToken,
+                },
+                body: JSON.stringify({
+                  title: name + " " + uniqueSuffix,
+                  description:
+                    "Disposable integration-test job created by the Stage 8 test runner.",
+                  location: "Remote",
+                  job_type: "Internship",
+                  deadline,
+                  skills: testSkills,
+                }),
+              });
+            }
+
+            try {
+              const futureDate = localDateOffset(7);
+              const createdFuture = await createStage8Job(
+                "Stage8 Future Deadline Test",
+                futureDate,
+              );
+              if (
+                createdFuture.status !== 201 ||
+                !createdFuture.body?.data?.job_id
+              ) {
+                setResult(
+                  "Stage 8: create job with future deadline",
+                  false,
+                  "HTTP " + createdFuture.status,
+                );
+                summary.push({
+                  name: "Stage 8: create job with future deadline",
+                  ok: false,
+                  status: createdFuture.status,
+                  body: createdFuture.body,
+                });
+              } else {
+                const futureJobId = Number(createdFuture.body.data.job_id);
+                setResult(
+                  "Stage 8: create job with future deadline",
+                  true,
+                  "HTTP 201",
+                );
+                summary.push({
+                  name: "Stage 8: create job with future deadline",
+                  ok: true,
+                  status: 201,
+                  body: createdFuture.body,
+                });
+                const publishFuture = await request("jobs/status.php", {
+                  method: "PATCH",
+                  headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRF-Token": csrfToken,
+                  },
+                  body: JSON.stringify({
+                    job_id: futureJobId,
+                    status: "Published",
+                  }),
+                });
+                const futureOk =
+                  publishFuture.status === 200 &&
+                  publishFuture.body?.success === true;
+                setResult(
+                  "Stage 8: publish job with future deadline",
+                  futureOk,
+                  "HTTP " + publishFuture.status,
+                );
+                summary.push({
+                  name: "Stage 8: publish job with future deadline",
+                  ok: futureOk,
+                  status: publishFuture.status,
+                  body: publishFuture.body,
+                });
+                // Return the disposable job to Closed after verifying publication.
+                if (futureOk) {
+                  await request("jobs/status.php", {
+                    method: "PATCH",
+                    headers: {
+                      "Content-Type": "application/json",
+                      "X-CSRF-Token": csrfToken,
+                    },
+                    body: JSON.stringify({
+                      job_id: futureJobId,
+                      status: "Closed",
+                    }),
+                  });
+                }
+              }
+            } catch (error) {
+              setResult(
+                "Stage 8: future-deadline publication",
+                false,
+                error.message,
+              );
+              summary.push({
+                name: "Stage 8: future-deadline publication",
+                ok: false,
+                error: error.message,
+              });
+            }
+
+            try {
+              const pastDate = localDateOffset(-2);
+              const createdPast = await createStage8Job(
+                "Stage8 Expired Deadline Test",
+                pastDate,
+              );
+              if (
+                createdPast.status !== 201 ||
+                !createdPast.body?.data?.job_id
+              ) {
+                setResult(
+                  "Stage 8: create job with past deadline",
+                  false,
+                  "HTTP " + createdPast.status,
+                );
+                summary.push({
+                  name: "Stage 8: create job with past deadline",
+                  ok: false,
+                  status: createdPast.status,
+                  body: createdPast.body,
+                });
+              } else {
+                const pastJobId = Number(createdPast.body.data.job_id);
+                setResult(
+                  "Stage 8: create job with past deadline",
+                  true,
+                  "HTTP 201",
+                );
+                summary.push({
+                  name: "Stage 8: create job with past deadline",
+                  ok: true,
+                  status: 201,
+                  body: createdPast.body,
+                });
+                const publishPast = await request("jobs/status.php", {
+                  method: "PATCH",
+                  headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRF-Token": csrfToken,
+                  },
+                  body: JSON.stringify({
+                    job_id: pastJobId,
+                    status: "Published",
+                  }),
+                });
+                const pastOk =
+                  publishPast.status === 422 &&
+                  publishPast.body?.success === false;
+                setResult(
+                  "Stage 8: reject publication after deadline (422)",
+                  pastOk,
+                  "HTTP " + publishPast.status,
+                );
+                summary.push({
+                  name: "Stage 8: reject publication after deadline (422)",
+                  ok: pastOk,
+                  status: publishPast.status,
+                  body: publishPast.body,
+                });
+              }
+            } catch (error) {
+              setResult(
+                "Stage 8: expired-deadline rejection",
+                false,
+                error.message,
+              );
+              summary.push({
+                name: "Stage 8: expired-deadline rejection",
+                ok: false,
+                error: error.message,
+              });
+            }
+
+            summary.push(
+              await check(
+                "Role protection: Student profile denied",
+                "student/profile.php",
+                null,
+                403,
+              ),
+            );
+            summary.push(
+              await check(
+                "CV privacy: cannot inspect unrelated student CV",
+                "cv/download.php?student_id=999999",
+                null,
+                403,
+              ),
+            );
+            summary.push(
+              await check(
+                "Role protection: XML export denied",
+                "admin/export.php?type=users",
+                null,
+                403,
+              ),
+            );
+          } else if (currentRole === "Admin") {
+            summary.push(await check("Admin dashboard", "admin/dashboard.php"));
+            summary.push(
+              await check("Admin users list", "admin/users/index.php"),
+            );
+            summary.push(
+              await check("All applications", "applications/company.php"),
+            );
+            summary.push(
+              await check(
+                "CV lookup: missing student returns not found",
+                "cv/download.php?student_id=999999",
+                null,
+                404,
+              ),
+            );
+            const selfDisable = await checkWithOptions(
+              "Admin cannot disable own account",
+              "admin/users/status.php",
+              {
+                method: "PATCH",
+                headers: {
+                  "Content-Type": "application/json",
+                  "X-CSRF-Token": csrfToken,
+                },
+                body: JSON.stringify({
+                  user_id: currentUserId,
+                  status: "Disabled",
+                }),
+              },
+              422,
+            );
+            summary.push(selfDisable);
+            for (const type of ["users", "jobs", "applications"]) {
+              try {
+                const exportResult = await request(
+                  "admin/export.php?type=" + type,
+                );
+                const validXml =
+                  exportResult.ok &&
+                  exportResult.contentType.includes("application/xml") &&
+                  typeof exportResult.body === "string" &&
+                  exportResult.body.includes("<skillbridge_export");
+                setResult(
+                  "XML export: " + type,
+                  validXml,
+                  `HTTP ${exportResult.status}`,
+                );
+                summary.push({
+                  name: "XML export: " + type,
+                  ok: validXml,
+                  status: exportResult.status,
+                  contentType: exportResult.contentType,
+                });
+              } catch (error) {
+                setResult("XML export: " + type, false, error.message);
+                summary.push({
+                  name: "XML export: " + type,
+                  ok: false,
+                  error: error.message,
+                });
+              }
+            }
+          }
+          output({
+            role: currentRole,
+            passed: summary.filter((x) => x.ok).length,
+            failed: summary.filter((x) => !x.ok).length,
+            tests: summary,
+          });
+        }
+        $("role").addEventListener("change", () => {
+          const [email, password] = demo[$("role").value];
+          $("email").value = email;
+          $("password").value = password;
+        });
+        $("loginBtn").addEventListener("click", async () => {
+          $("loginBtn").disabled = true;
+          try {
+            await login();
+            await runTests();
+          } catch (error) {
+            $("loginState").className = "result fail";
+            $("loginState").textContent = error.message;
+            output(error.stack || error.message);
+          } finally {
+            $("loginBtn").disabled = false;
+          }
+        });
+        $("logoutBtn").addEventListener("click", async () => {
+          try {
+            if (!csrfToken) await getCsrf();
+            const result = await request("auth/logout.php", {
+              method: "POST",
+              headers: { "X-CSRF-Token": csrfToken },
+            });
+            $("loginState").className =
+              "result " + (result.ok ? "pass" : "fail");
+            $("loginState").textContent =
+              result.body?.message || `HTTP ${result.status}`;
+            csrfToken = "";
+            currentRole = "";
+            currentUserId = 0;
+            output(result.body);
+          } catch (error) {
+            output(error.message);
+          }
+        });
+        $("uploadBtn").addEventListener("click", async () => {
+          if (currentRole !== "Student" || !csrfToken) {
+            $("uploadResult").className = "result fail";
+            $("uploadResult").textContent = "سجّل الدخول بحساب Student أولًا.";
+            return;
+          }
+          const file = $("cvFile").files[0];
+          if (!file) {
+            $("uploadResult").className = "result fail";
+            $("uploadResult").textContent = "اختار ملفًا أولًا.";
+            return;
+          }
+          const form = new FormData();
+          form.append("cv", file);
+          try {
+            const result = await request("student/cv_upload.php", {
+              method: "POST",
+              headers: { "X-CSRF-Token": csrfToken },
+              body: form,
+            });
+            $("uploadResult").className =
+              "result " + (result.ok ? "pass" : "fail");
+            $("uploadResult").textContent =
+              `HTTP ${result.status}: ${result.body?.message || JSON.stringify(result.body)}`;
+            output(result.body);
+          } catch (error) {
+            $("uploadResult").className = "result fail";
+            $("uploadResult").textContent = error.message;
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saved Jobs</title>
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="saved-jobs" data-auth="Student">
+  <noscript><p style="padding:20px;text-align:center">SkillBridge needs JavaScript enabled.</p></noscript>
+
+  <!-- sidebar -->
+  <div class="sidebar">
+    <div class="logo">
+      <img src="images/logo.svg" alt="SkillBridge logo" class="logo-img">
+      SkillBridge
+    </div>
+
+    <a href="student-dashboard.html">Dashboard</a>
+    <a href="student-profile.html">My Profile</a>
+    <a href="applications.html">Applications</a>
+    <a href="saved-jobs.html" class="active">Saved Jobs</a>
+    <a href="jobs.html">Browse Jobs</a>
+    <a href="login.html">Logout</a>
+  </div>
+
+  <!-- main content -->
+  <div class="main">
+
+    <div class="main-header">
+      <div>
+        <h1 id="pageTitle">Saved Jobs</h1>
+        <p class="gray" id="pageSub">Jobs you bookmarked</p>
+      </div>
+      <a href="student-profile.html">
+          <img src="images/avatar.svg" alt="Student avatar" class="avatar">
+        </a>
+    </div>
+    <div id="savedJobsList"></div>
+  </div>
+
+  <script type="module" src="js/pages/saved-jobs.js"></script>
+</body>
+</html>

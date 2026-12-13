@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard</title>
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="student-dashboard" data-auth="Student">
+  <noscript><p style="padding:20px;text-align:center">SkillBridge needs JavaScript enabled.</p></noscript>
+
+  <!-- sidebar -->
+  <div class="sidebar">
+    <div class="logo">
+      <img src="images/logo.svg" alt="SkillBridge logo" class="logo-img">
+      SkillBridge
+    </div>
+
+    <a href="student-dashboard.html" class="active">Dashboard</a>
+    <a href="student-profile.html">My Profile</a>
+    <a href="applications.html">Applications</a>
+    <a href="saved-jobs.html">Saved Jobs</a>
+    <a href="jobs.html">Browse Jobs</a>
+    <a href="login.html">Logout</a>
+  </div>
+
+  <!-- main content -->
+  <div class="main">
+
+    <div class="main-header">
+      <div>
+        <h1 id="pageTitle">Welcome!</h1>
+        <p class="gray" id="pageSub">Student Dashboard</p>
+      </div>
+      <a href="student-profile.html">
+          <img src="images/avatar.svg" alt="Student avatar" class="avatar">
+        </a>
+    </div>
+
+    <div class="dash-content">
+      <div class="stats-row">
+        <div class="stat-card">
+          <h2 class="stat-number" id="applicationsCount">–</h2>
+          <p class="gray">Applications</p>
+        </div>
+        <div class="stat-card">
+          <h2 class="stat-number" id="savedCount">–</h2>
+          <p class="gray">Saved Jobs</p>
+        </div>
+        <div class="stat-card">
+          <h2 class="stat-number green" id="completionCount">–</h2>
+          <p class="gray">Profile Complete</p>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h2 class="section-title">Recommended Jobs</h2>
+        <a href="jobs.html" class="view-all" id="viewAllJobs">View All</a>
+      </div>
+      <div id="recommendedJobs"></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/pages/student-dashboard.js"></script>
+</body>
+</html>

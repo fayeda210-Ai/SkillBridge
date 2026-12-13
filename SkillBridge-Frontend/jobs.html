@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browse Jobs</title>
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="jobs">
+  <noscript><p style="padding:20px;text-align:center">SkillBridge needs JavaScript enabled.</p></noscript>
+
+  <!-- navbar -->
+  <div class="navbar" data-navbar>
+    <div class="logo">
+      <img src="images/logo.svg" alt="SkillBridge logo" class="logo-img">
+      SkillBridge
+    </div>
+
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="jobs.html" class="active">Jobs</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+
+    <a href="student-profile.html">
+      <img src="images/avatar.svg" alt="User avatar" class="avatar">
+    </a>
+  </div>
+
+  <!-- page content -->
+  <div class="page">
+    <h1>Browse Jobs</h1>
+    <p class="gray">Find the perfect opportunity for your skills</p>
+
+    <!-- search -->
+    <div class="search-row">
+      <input type="search" id="searchInput" placeholder="Search for jobs..." aria-label="Search for jobs" maxlength="100">
+      <button type="button" class="btn" id="searchBtn">Search</button>
+    </div>
+
+    <!-- filters -->
+    <div class="filters">
+      <select id="typeFilter" aria-label="Filter by job type">
+        <option value="">All Types</option>
+      </select>
+
+      <select id="locationFilter" aria-label="Filter by location">
+        <option value="">All Locations</option>
+      </select>
+
+      <p class="gray sort">Sort by: Newest First</p>
+    </div>
+
+    <!-- jobs list -->
+    <p class="gray" id="resultsInfo" aria-live="polite"></p>
+    <div id="jobsList"></div>
+    <div class="pagination" id="pagination" hidden></div>
+  </div>
+
+  <script type="module" src="js/pages/jobs.js"></script>
+</body>
+</html>

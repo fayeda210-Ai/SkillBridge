@@ -1,0 +1,18 @@
+# Uploaded CV files are private user data and must never be committed.
+/storage/cvs/*
+!/storage/cvs/.htaccess
+!/storage/cvs/.gitkeep
+
+# Local logs and editor/OS files
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Optional local-only configuration overrides
+/config/local.php
+
+# Demo mailbox (one-time tokens) and local config
+/storage/mail/*
+!/storage/mail/.htaccess
+!/storage/mail/.gitkeep

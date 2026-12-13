@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SkillBridge - Demo Sign In</title>
+</head>
+<body>
+  <h1>SkillBridge - Demo Sign In</h1>
+  <p>Use the email and password of an activated account.</p>
+
+  <form id="loginForm">
+    <p>
+      <label>Email<br>
+        <input type="email" id="email" required autocomplete="username">
+      </label>
+    </p>
+    <p>
+      <label>Password<br>
+        <input type="password" id="password" required autocomplete="current-password">
+      </label>
+    </p>
+    <button type="submit" id="submitButton">Sign in</button>
+  </form>
+
+  <p id="message" role="status"></p>
+  <pre id="result"></pre>
+
+  <script>
+    const API = 'api/';
+    const form = document.getElementById('loginForm');
+    const message = document.getElementById('message');
+    const result = document.getElementById('result');
+    const button = document.getElementById('submitButton');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      message.textContent = 'Signing in...';
+      result.textContent = '';
+      button.disabled = true;
+
+      try {
+        const csrfResponse = await fetch(API + 'auth/csrf.php', {
+          method: 'GET',
+          credentials: 'include'
+        });
+        const csrfData = await csrfResponse.json();
+
+        if (!csrfResponse.ok || !csrfData.success || !csrfData.data?.csrf_token) {
+          throw new Error(csrfData.message || 'Could not get the security token.');
+        }
+
+        const loginResponse = await fetch(API + 'auth/login.php', {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': csrfData.data.csrf_token
+          },
+          body: JSON.stringify({
+            email: document.getElementById('email').value.trim(),
+            password: document.getElementById('password').value
+          })
+        });
+
+        const loginData = await loginResponse.json();
+
+        if (!loginResponse.ok || !loginData.success) {
+          throw new Error(loginData.message || 'Sign in failed.');
+        }
+
+        const user = loginData.data.user;
+        message.textContent = 'Sign in successful. The session is active.';
+        result.textContent =
+          'Email: ' + user.email + '\n' +
+          'Role: ' + user.role + '\n' +
+          'Status: ' + user.status + '\n\n' +
+          'The backend login test passed. This ZIP contains the backend API, ' +
+          'not the complete student/company/admin dashboard pages.';
+      } catch (error) {
+        message.textContent = 'Sign in failed: ' + error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

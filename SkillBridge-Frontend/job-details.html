@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Details</title>
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="job-details">
+  <noscript><p style="padding:20px;text-align:center">SkillBridge needs JavaScript enabled.</p></noscript>
+
+  <!-- navbar -->
+  <div class="navbar" data-navbar>
+    <div class="logo">
+      <img src="images/logo.svg" alt="SkillBridge logo" class="logo-img">
+      SkillBridge
+    </div>
+
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="jobs.html" class="active">Jobs</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+
+    <a href="student-profile.html">
+      <img src="images/avatar.svg" alt="User avatar" class="avatar">
+    </a>
+  </div>
+
+  <!-- page content -->
+  <div class="page">
+    <div id="jobState"></div>
+    <div class="details-card" id="jobCard" hidden>
+      <div class="details-top">
+        <div>
+          <h1 id="jobTitle"></h1>
+          <p class="company-link" id="companyName"></p>
+          <p class="gray" id="jobInfo"></p>
+          <p class="status-line" id="jobStatusLine" hidden></p>
+        </div>
+        <div class="match-box" id="matchBox" hidden>
+          <div class="match-circle" id="matchCircle"></div>
+          <p class="gray">Match</p>
+        </div>
+      </div>
+
+      <h2>Job Description</h2>
+      <p class="gray" id="jobDescription"></p>
+
+      <h2>Requirements</h2>
+      <ul class="requirements" id="requirementsList"></ul>
+
+      <h2>Required Skills</h2>
+      <div class="skills" id="skillsList"></div>
+
+      <p class="deadline" id="deadline"></p>
+
+      <div class="details-buttons" id="detailsButtons">
+        <button type="button" class="btn" id="applyBtn">Apply Now</button>
+        <button type="button" class="btn-outline" id="saveBtn">Save Job</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/pages/job-details.js"></script>
+</body>
+</html>

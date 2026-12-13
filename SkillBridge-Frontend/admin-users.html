@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Users Management</title>
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="admin-users" data-auth="Admin">
+  <noscript><p style="padding:20px;text-align:center">SkillBridge needs JavaScript enabled.</p></noscript>
+
+  <!-- sidebar -->
+  <div class="sidebar">
+    <div class="logo">
+      <img src="images/logo.svg" alt="SkillBridge logo" class="logo-img">
+      SkillBridge
+    </div>
+
+    <a href="admin-dashboard.html">Dashboard</a>
+    <a href="admin-users.html" class="active">Users</a>
+    <a href="admin-companies.html">Companies</a>
+    <a href="admin-jobs.html">Jobs</a>
+    <a href="login.html">Logout</a>
+  </div>
+
+  <!-- main content -->
+  <div class="main">
+
+    <div class="main-header">
+      <div>
+        <h1 id="pageTitle">Users Management</h1>
+        <p class="gray" id="pageSub">Manage platform accounts</p>
+      </div>
+      <div class="header-right">
+        <button type="button" class="btn" id="exportBtn">Export</button>
+        <a href="admin-profile.html">
+          <img src="images/avatar.svg" alt="Admin avatar" class="avatar">
+        </a>
+      </div>
+    </div>
+
+    <div class="filters">
+      <input type="search" id="searchInput" placeholder="Search name or email..." aria-label="Search accounts">
+      <select id="roleFilter" aria-label="Filter by role">
+        <option value="">All Roles</option>
+        <option value="Student">Student</option>
+        <option value="Company">Company</option>
+        <option value="Admin">Admin</option>
+      </select>
+      <select id="statusFilter" aria-label="Filter by status">
+        <option value="">All Statuses</option>
+        <option value="Active">Active</option>
+        <option value="Disabled">Disabled</option>
+      </select>
+    </div>
+    <div class="table-card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Email</th>
+            <th scope="col">Role</th>
+            <th scope="col">Status</th>
+            <th scope="col">Registered</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="usersBody"></tbody>
+      </table>
+    </div>
+    <div class="pagination" id="pagination" hidden></div>
+    <p class="gray pagination-info" id="pageInfo" hidden></p>
+  </div>
+
+  <script type="module" src="js/pages/admin-users.js"></script>
+</body>
+</html>

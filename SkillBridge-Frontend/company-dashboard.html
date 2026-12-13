@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Company Dashboard</title>
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="company-dashboard" data-auth="Company">
+  <noscript><p style="padding:20px;text-align:center">SkillBridge needs JavaScript enabled.</p></noscript>
+
+  <!-- sidebar -->
+  <div class="sidebar">
+    <div class="logo">
+      <img src="images/logo.svg" alt="SkillBridge logo" class="logo-img">
+      SkillBridge
+    </div>
+
+    <a href="company-dashboard.html" class="active">Dashboard</a>
+    <a href="my-jobs.html">My Jobs</a>
+    <a href="applicants.html">Applicants</a>
+    <a href="company-profile.html">Profile</a>
+    <a href="login.html">Logout</a>
+  </div>
+
+  <!-- main content -->
+  <div class="main">
+
+    <div class="main-header">
+      <div>
+        <h1 id="pageTitle">Company Dashboard</h1>
+        <p class="gray" id="pageSub">Overview of your hiring</p>
+      </div>
+      <a href="company-profile.html">
+          <img src="images/avatar.svg" alt="Company avatar" class="avatar">
+        </a>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <h2 class="stat-number" id="publishedCount">–</h2>
+        <p class="gray">Published Jobs</p>
+      </div>
+      <div class="stat-card">
+        <h2 class="stat-number red" id="closedCount">–</h2>
+        <p class="gray">Closed Jobs</p>
+      </div>
+      <div class="stat-card">
+        <h2 class="stat-number" id="applicantsCount">–</h2>
+        <p class="gray">Applicants</p>
+      </div>
+    </div>
+
+    <h2 class="section-title">Recent Applications</h2>
+    <div class="table-card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Role</th>
+            <th scope="col">Match</th>
+            <th scope="col">Date</th>
+          </tr>
+        </thead>
+        <tbody id="recentBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script type="module" src="js/pages/company-dashboard.js"></script>
+</body>
+</html>

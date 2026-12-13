@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Companies Approval</title>
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="admin-companies" data-auth="Admin">
+  <noscript><p style="padding:20px;text-align:center">SkillBridge needs JavaScript enabled.</p></noscript>
+
+  <!-- sidebar -->
+  <div class="sidebar">
+    <div class="logo">
+      <img src="images/logo.svg" alt="SkillBridge logo" class="logo-img">
+      SkillBridge
+    </div>
+
+    <a href="admin-dashboard.html">Dashboard</a>
+    <a href="admin-users.html">Users</a>
+    <a href="admin-companies.html" class="active">Companies</a>
+    <a href="admin-jobs.html">Jobs</a>
+    <a href="login.html">Logout</a>
+  </div>
+
+  <!-- main content -->
+  <div class="main">
+
+    <div class="main-header">
+      <div>
+        <h1 id="pageTitle">Companies</h1>
+        <p class="gray" id="pageSub">Approve companies before they can publish jobs</p>
+      </div>
+      <a href="admin-profile.html">
+          <img src="images/avatar.svg" alt="Admin avatar" class="avatar">
+        </a>
+    </div>
+
+    <div class="filters">
+      <select id="approvalFilter" aria-label="Filter by approval status">
+        <option value="Pending">Pending</option>
+        <option value="Approved">Approved</option>
+        <option value="Rejected">Rejected</option>
+      </select>
+    </div>
+    <div class="table-card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Company</th>
+            <th scope="col">Email</th>
+            <th scope="col">Website</th>
+            <th scope="col">Status</th>
+            <th scope="col">Registered</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="companiesBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script type="module" src="js/pages/admin-companies.js"></script>
+</body>
+</html>

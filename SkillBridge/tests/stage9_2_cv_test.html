@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SkillBridge Stage 9.2 - CV Upload & Download Tests</title>
+    <style>
+      body {
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        max-width: 1000px;
+        margin: 32px auto;
+        padding: 0 16px;
+        color: #18212f;
+      }
+      button {
+        padding: 10px 16px;
+        cursor: pointer;
+      }
+      #summary {
+        margin: 16px 0;
+        font-weight: 700;
+      }
+      .hint {
+        background: #f2f6fb;
+        padding: 12px;
+        border-radius: 8px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 18px;
+      }
+      th,
+      td {
+        padding: 9px;
+        border: 1px solid #ddd;
+        text-align: left;
+        vertical-align: top;
+      }
+      pre {
+        white-space: pre-wrap;
+        word-break: break-word;
+        margin: 4px 0;
+      }
+      .ok {
+        color: #087a35;
+      }
+      .bad {
+        color: #b42318;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Stage 9.2 — CV Upload & Download</h1>
+    <p class="hint">
+      <b>Before running:</b> Start the project through its local PHP server,
+      sign in as a Student account, then open this page on the same origin. The
+      suite uploads a small generated PDF and leaves it attached to that student
+      profile. It also attempts invalid file uploads. Run against a development
+      database only.
+    </p>
+    <button id="run">Run Stage 9.2 Tests</button>
+    <button id="copy" disabled>Copy JSON</button>
+    <div id="summary">Ready.</div>
+    <div id="results"></div>
+    <script>
+      const API = "../api/";
+      let report = null;
+      const $ = (id) => document.getElementById(id);
+      async function request(path, options = {}) {
+        const r = await fetch(API + path, {
+          credentials: "same-origin",
+          ...options,
+        });
+        return r;
+      }
+      async function json(r) {
+        try {
+          return await r.json();
+        } catch {
+          return null;
+        }
+      }
+      function add(name, ok, status, expected, details) {
+        report.tests.push({
+          name,
+          ok,
+          status,
+          expected_status: expected,
+          details,
+        });
+      }
+      function pdfBytes() {
+        return new TextEncoder().encode(
+          "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [] /Count 0 >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n",
+        );
+      }
+      async function upload(blob, name, csrf) {
+        const form = new FormData();
+        form.append("cv", blob, name);
+        return request("student/cv_upload.php", {
+          method: "POST",
+          headers: { "X-CSRF-Token": csrf },
+          body: form,
+        });
+      }
+      $("run").onclick = async () => {
+        $("run").disabled = true;
+        $("copy").disabled = true;
+        $("summary").textContent = "Running…";
+        $("results").innerHTML = "";
+        report = {
+          stage: "9.2",
+          suite: "CV Upload & Download",
+          passed: 0,
+          failed: 0,
+          tests: [],
+        };
+        try {
+          const meRes = await request("auth/me.php");
+          const me = await json(meRes);
+          if (!meRes.ok || !me?.success)
+            throw new Error(
+              "Authentication required. Sign in first. Response: " +
+                JSON.stringify(me),
+            );
+          const user = me.data?.user;
+          const csrf = me.data?.csrf_token;
+          if (user?.role !== "Student")
+            throw new Error(
+              "This suite must be run while logged in as Student. Current role: " +
+                (user?.role || "unknown"),
+            );
+          const studentId = Number(user.id);
+          const initialRes = await request("student/profile.php");
+          const initial = await json(initialRes);
+          add(
+            "Student profile accessible before upload",
+            initialRes.status === 200,
+            initialRes.status,
+            200,
+            initial,
+          );
+
+          const pdf = pdfBytes();
+          let r = await upload(
+            new Blob([pdf], { type: "application/pdf" }),
+            "stage9_2_cv_test.pdf",
+            csrf,
+          );
+          let body = await json(r);
+          add(
+            "Valid PDF CV upload accepted",
+            r.status === 201 && body?.success === true,
+            r.status,
+            201,
+            body,
+          );
+
+          const profileRes = await request("student/profile.php");
+          const profileBody = await json(profileRes);
+          const p = profileBody?.data?.profile || {};
+          const metadataOk =
+            profileRes.status === 200 &&
+            p.cv_original_name === "stage9_2_cv_test.pdf" &&
+            p.cv_mime_type === "application/pdf" &&
+            p.cv_size_bytes === pdf.byteLength &&
+            !!p.cv_uploaded_at;
+          add(
+            "CV metadata persisted in student profile",
+            metadataOk,
+            profileRes.status,
+            200,
+            { profile: p, expected_size: pdf.byteLength },
+          );
+          const leaked =
+            JSON.stringify(p).includes("storage/cvs") ||
+            (JSON.stringify(p).includes(".pdf") &&
+              JSON.stringify(p).includes("storage_name"));
+          add(
+            "Profile response does not expose private storage path/name",
+            !leaked,
+            profileRes.status,
+            200,
+            {
+              storage_path_or_internal_name_exposed: leaked,
+              profile_fields: Object.keys(p),
+            },
+          );
+
+          r = await request(
+            "cv/download.php?student_id=" + encodeURIComponent(studentId),
+          );
+          const downloaded = new Uint8Array(await r.arrayBuffer());
+          const exact =
+            downloaded.length === pdf.length &&
+            downloaded.every((v, i) => v === pdf[i]);
+          const headersOk =
+            (r.headers.get("content-type") || "")
+              .toLowerCase()
+              .includes("application/pdf") &&
+            (r.headers.get("content-disposition") || "")
+              .toLowerCase()
+              .includes("attachment") &&
+            r.headers.get("x-content-type-options") === "nosniff" &&
+            (r.headers.get("cache-control") || "").includes("no-store");
+          add(
+            "Student can download own CV with original bytes",
+            r.status === 200 && exact,
+            r.status,
+            200,
+            {
+              byte_integrity: exact,
+              downloaded_bytes: downloaded.length,
+              expected_bytes: pdf.length,
+              headers: {
+                content_type: r.headers.get("content-type"),
+                content_disposition: r.headers.get("content-disposition"),
+                x_content_type_options: r.headers.get("x-content-type-options"),
+                cache_control: r.headers.get("cache-control"),
+              },
+            },
+          );
+          add(
+            "CV download sends safe attachment/security headers",
+            r.status === 200 && headersOk,
+            r.status,
+            200,
+            { headers_valid: headersOk },
+          );
+
+          r = await upload(
+            new Blob(["this is not a PDF"], { type: "text/plain" }),
+            "not_a_cv.txt",
+            csrf,
+          );
+          body = await json(r);
+          add(
+            "Unsupported TXT file rejected",
+            r.status === 422 && body?.success === false,
+            r.status,
+            422,
+            body,
+          );
+
+          r = await upload(
+            new Blob(["plain text disguised as PDF"], {
+              type: "application/pdf",
+            }),
+            "fake_cv.pdf",
+            csrf,
+          );
+          body = await json(r);
+          add(
+            "MIME-spoofed PDF rejected by content inspection",
+            r.status === 422 && body?.success === false,
+            r.status,
+            422,
+            body,
+          );
+
+          r = await upload(
+            new Blob([new Uint8Array(5 * 1024 * 1024 + 1)], {
+              type: "application/pdf",
+            }),
+            "oversized.pdf",
+            csrf,
+          );
+          body = await json(r);
+          add(
+            "CV larger than 5 MB rejected",
+            r.status === 422 && body?.success === false,
+            r.status,
+            422,
+            body,
+          );
+
+          const finalRes = await request("student/profile.php");
+          const finalBody = await json(finalRes);
+          const finalProfile = finalBody?.data?.profile || {};
+          add(
+            "Rejected uploads do not replace the valid CV",
+            finalRes.status === 200 &&
+              finalProfile.cv_original_name === "stage9_2_cv_test.pdf" &&
+              finalProfile.cv_size_bytes === pdf.length,
+            finalRes.status,
+            200,
+            {
+              cv_original_name: finalProfile.cv_original_name,
+              cv_size_bytes: finalProfile.cv_size_bytes,
+            },
+          );
+        } catch (e) {
+          report.tests.push({
+            name: "Suite setup / execution",
+            ok: false,
+            status: null,
+            expected_status: null,
+            details: String(e),
+          });
+        }
+        report.passed = report.tests.filter((t) => t.ok).length;
+        report.failed = report.tests.length - report.passed;
+        $("summary").textContent =
+          `Completed: ${report.passed} passed, ${report.failed} failed`;
+        $("summary").className = report.failed ? "bad" : "ok";
+        const table = document.createElement("table");
+        table.innerHTML =
+          "<thead><tr><th>Test</th><th>Result</th><th>HTTP</th><th>Details</th></tr></thead><tbody></tbody>";
+        for (const t of report.tests) {
+          const tr = document.createElement("tr");
+          const cells = [
+            t.name,
+            t.ok ? "PASS" : "FAIL",
+            t.status ?? "—",
+            JSON.stringify(t.details),
+          ];
+          cells.forEach((v, i) => {
+            const td = document.createElement("td");
+            if (i === 3) {
+              const pre = document.createElement("pre");
+              pre.textContent = v;
+              td.append(pre);
+            } else td.textContent = v;
+            if (i === 1) td.className = t.ok ? "ok" : "bad";
+            tr.append(td);
+          });
+          table.querySelector("tbody").append(tr);
+        }
+        $("results").replaceChildren(table);
+        $("copy").disabled = false;
+        $("run").disabled = false;
+      };
+      $("copy").onclick = async () => {
+        if (report) {
+          await navigator.clipboard.writeText(JSON.stringify(report, null, 2));
+          $("copy").textContent = "Copied";
+        }
+      };
+    </script>
+  </body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register</title>
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="register">
+  <noscript><p style="padding:20px;text-align:center">SkillBridge needs JavaScript enabled.</p></noscript>
+
+  <div class="auth-page">
+    <div class="auth-card">
+
+      <a href="index.html" class="logo auth-logo">
+        <img src="images/logo.svg" alt="SkillBridge logo" class="logo-img">
+        SkillBridge
+      </a>
+
+      <h1>Create Account</h1>
+      <p class="gray auth-sub">Join SkillBridge today</p>
+
+      <form id="registerForm" novalidate>
+        <label for="fullName" id="nameLabel">Full Name</label>
+        <input type="text" id="fullName" name="fullName" placeholder="John Doe" autocomplete="name" maxlength="180" required>
+        <p class="field-error" data-error-for="fullName" hidden></p>
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" maxlength="190" required>
+        <p class="field-error" data-error-for="email" hidden></p>
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="new-password" minlength="8" data-toggle-password required>
+        <p class="field-error" data-error-for="password" hidden></p>
+        <fieldset class="account-type">
+          <legend>Account Type</legend>
+          <div class="radio-row">
+            <label class="radio-label">
+              <input type="radio" name="accountType" value="student" checked> Student
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="accountType" value="company"> Company
+            </label>
+          </div>
+        </fieldset>
+        <p class="error-box" id="errorMsg" role="alert" hidden></p>
+        <p class="success-box" id="successMsg" role="status" hidden></p>
+        <button type="submit" class="btn auth-btn" id="registerBtn">Register</button>
+      </form>
+
+      <p class="gray auth-link">Already have an account? <a href="login.html">Login</a></p>
+
+    </div>
+  </div>
+
+  <script type="module" src="js/pages/register.js"></script>
+</body>
+</html>

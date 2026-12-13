@@ -1,0 +1,2 @@
+# Demo mailbox contains one-time tokens: never serve it over HTTP.
+Require all denied

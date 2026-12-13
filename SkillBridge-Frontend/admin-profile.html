@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Profile</title>
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="admin-profile" data-auth="Admin">
+  <noscript><p style="padding:20px;text-align:center">SkillBridge needs JavaScript enabled.</p></noscript>
+
+  <!-- sidebar -->
+  <div class="sidebar">
+    <div class="logo">
+      <img src="images/logo.svg" alt="SkillBridge logo" class="logo-img">
+      SkillBridge
+    </div>
+
+    <a href="admin-dashboard.html" class="active">Dashboard</a>
+    <a href="admin-users.html">Users</a>
+    <a href="admin-companies.html">Companies</a>
+    <a href="admin-jobs.html">Jobs</a>
+    <a href="login.html">Logout</a>
+  </div>
+
+  <!-- main content -->
+  <div class="main">
+
+    <div class="main-header">
+      <div>
+        <h1 id="pageTitle">Admin Profile</h1>
+        <p class="gray" id="pageSub">Manage your account</p>
+      </div>
+      <a href="admin-profile.html">
+          <img src="images/avatar.svg" alt="Admin avatar" class="avatar">
+        </a>
+    </div>
+
+    <div class="profile-grid">
+      <div class="profile-left">
+        <div class="panel profile-card">
+          <img src="images/avatar.svg" alt="Admin photo" class="profile-avatar">
+          <h2 id="adminName">Administrator</h2>
+          <p class="gray" id="adminEmail"></p>
+          <p class="gray">Administrator</p>
+        </div>
+      </div>
+
+      <div class="profile-right">
+        <div class="form-card">
+          <h3>Change Password</h3>
+          <form id="passwordForm" novalidate>
+            <div class="error-box" id="formError" hidden></div>
+            <label for="currentPassword">Current Password</label>
+            <input type="password" id="currentPassword" name="current_password" autocomplete="current-password" data-toggle-password required>
+            <p class="field-error" data-error-for="current_password" hidden></p>
+
+            <label for="newPassword">New Password</label>
+            <input type="password" id="newPassword" name="new_password" autocomplete="new-password" data-toggle-password required>
+            <p class="field-error" data-error-for="new_password" hidden></p>
+
+            <label for="confirmPassword">Confirm New Password</label>
+            <input type="password" id="confirmPassword" name="confirm_password" autocomplete="new-password" data-toggle-password required>
+            <p class="field-error" data-error-for="confirm_password" hidden></p>
+
+            <button type="submit" class="btn form-btn" id="savePasswordBtn">Update Password</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/pages/admin-profile.js"></script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkillBridge</title>
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="index">
+  <noscript><p style="padding:20px;text-align:center">SkillBridge needs JavaScript enabled.</p></noscript>
+
+  <!-- navbar -->
+  <div class="navbar" data-navbar>
+    <div class="logo">
+      <img src="images/logo.svg" alt="SkillBridge logo" class="logo-img">
+      SkillBridge
+    </div>
+
+    <div class="nav-links">
+      <a href="index.html" class="active">Home</a>
+      <a href="jobs.html">Jobs</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+
+    <div class="nav-buttons">
+      <a href="login.html" class="btn-outline">Login</a>
+      <a href="register.html" class="btn">Register</a>
+    </div>
+  </div>
+
+  <!-- hero -->
+  <div class="hero">
+    <div class="hero-text">
+      <h1>Bridge Your Skills<br>to Great Opportunities</h1>
+      <p>Find internships and jobs that match your skills and goals.</p>
+      <a href="jobs.html" class="btn">Browse Jobs</a>
+    </div>
+
+    <div class="hero-image">
+      <img src="images/hero-alt.svg" alt="Hero image" class="hero-img">
+    </div>
+  </div>
+
+  <!-- how it works -->
+  <div class="section">
+    <h2>How It Works</h2>
+
+    <div class="steps">
+
+      <div class="step">
+        <span class="number">1</span>
+        <h3>Create Your Account</h3>
+        <p class="gray">Sign up as a student or company</p>
+      </div>
+
+      <div class="step">
+        <span class="number">2</span>
+        <h3>Find or Post Jobs</h3>
+        <p class="gray">Browse opportunities or publish a job</p>
+      </div>
+
+      <div class="step">
+        <span class="number">3</span>
+        <h3>Grow Your Career</h3>
+        <p class="gray">Get hired or find top talent</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- featured jobs -->
+  <div class="section">
+    <div class="section-header">
+      <h2>Featured Jobs</h2>
+      <a href="jobs.html" class="view-all">View All</a>
+    </div>
+
+    <div id="featuredJobs"></div>
+  </div>
+
+  <!-- footer -->
+  <div class="footer" id="footer">
+    <div class="footer-left">
+      <div class="logo">
+        <img src="images/logo.svg" alt="SkillBridge logo" class="logo-img">
+        SkillBridge
+      </div>
+      <p class="gray">Connecting skills with opportunities</p>
+    </div>
+
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <a href="jobs.html">Jobs</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+
+    <div class="footer-col" data-audience="Student">
+      <h4>For Students</h4>
+      <a href="student-profile.html">Profile</a>
+      <a href="applications.html">Applications</a>
+      <a href="saved-jobs.html">Saved Jobs</a>
+    </div>
+
+    <div class="footer-col" data-audience="Company">
+      <h4>For Companies</h4>
+      <a href="create-job.html">Post a Job</a>
+      <a href="company-dashboard.html">Dashboard</a>
+    </div>
+  </div>
+
+  <script type="module" src="js/pages/index.js"></script>
+</body>
+</html>
